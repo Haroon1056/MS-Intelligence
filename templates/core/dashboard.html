@@ -1,0 +1,1677 @@
+{% extends 'base.html' %}
+{% load static %}
+
+
+{% block title %}
+    Dashboard
+{% endblock %}
+
+
+{% block breadcrumb %}
+    Dashboard
+{% endblock %}
+
+
+{% block extra_css %}
+
+<style>
+
+    /* =====================================
+       DASHBOARD DESIGN
+       ===================================== */
+
+    .dashboard-page {
+        --dashboard-green: #9dce69;
+        --dashboard-dark-green: #416c20;
+        --dashboard-border: #e2e5e9;
+        --dashboard-muted: #68737c;
+    }
+
+    .dashboard-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 24px;
+    }
+
+    .dashboard-heading h1 {
+        font-size: 32px;
+        margin-bottom: 7px;
+    }
+
+    .dashboard-heading p {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .dashboard-eyebrow {
+        color: #68737c;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 9px;
+    }
+
+
+    /* STATUS LABEL */
+
+    .workspace-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 7px 12px;
+        border-radius: 6px;
+        background: #e8f5d9;
+        color: #38661d;
+        font-weight: 650;
+        font-size: 12px;
+        white-space: nowrap;
+    }
+
+    .workspace-status::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #548a2b;
+    }
+
+
+    /* KPI CARDS */
+
+    .dashboard-kpis {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .dashboard-kpi {
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        padding: 19px;
+        background: #ffffff;
+        border: 1px solid var(--dashboard-border);
+        border-radius: 10px;
+        box-shadow: 0 2px 6px #20272d06;
+    }
+
+    .dashboard-icon {
+        display: grid;
+        place-items: center;
+        height: 46px;
+        width: 46px;
+        flex: 0 0 46px;
+        border-radius: 10px;
+        background: #e9f4dc;
+        color: #416c20;
+    }
+
+    .dashboard-icon svg {
+        height: 23px;
+        width: 23px;
+    }
+
+    .dashboard-kpi-label {
+        color: #68737c;
+        font-size: 12px;
+        margin-bottom: 5px;
+    }
+
+    .dashboard-kpi-value {
+        color: #20272d;
+        font-size: 23px;
+        font-weight: 750;
+        letter-spacing: -0.5px;
+        line-height: 1.3;
+        margin-bottom: 5px;
+        overflow-wrap: anywhere;
+    }
+
+    .dashboard-kpi-note {
+        color: #68737c;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+
+    /* WELCOME PANEL */
+
+    .dashboard-welcome {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 24px;
+        padding: 25px;
+        background: linear-gradient(
+            115deg,
+            #ffffff 30%,
+            #f2f8ec 100%
+        );
+        border-left: 4px solid #9dce69;
+    }
+
+    .dashboard-welcome h2 {
+        font-size: 23px;
+        margin-bottom: 8px;
+    }
+
+    .dashboard-welcome p {
+        max-width: 680px;
+        line-height: 1.7;
+    }
+
+    .welcome-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 17px;
+    }
+
+    .welcome-graphic {
+        display: grid;
+        place-items: center;
+        width: 125px;
+        height: 125px;
+        flex: 0 0 125px;
+        background: #e1efd3;
+        border-radius: 50%;
+        color: #679b3c;
+    }
+
+    .welcome-graphic svg {
+        width: 65px;
+        height: 65px;
+    }
+
+
+    /* SECTION HEADINGS */
+
+    .dashboard-section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 14px;
+    }
+
+    .dashboard-section-heading h2 {
+        margin: 0;
+        font-size: 20px;
+    }
+
+    .dashboard-section-heading p {
+        margin: 4px 0 0;
+        font-size: 12px;
+    }
+
+
+    /* MODULE CARDS */
+
+    .dashboard-module-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .dashboard-module {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 22px;
+        min-height: 230px;
+    }
+
+    .dashboard-module:hover {
+        border-color: #b9d39e;
+    }
+
+    .module-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        margin-bottom: 18px;
+        gap: 10px;
+    }
+
+    .module-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 8px;
+        background: #edf5e4;
+        color: #416c20;
+        font-size: 10px;
+        font-weight: 700;
+        border-radius: 5px;
+    }
+
+    .dashboard-module h2 {
+        font-size: 19px;
+        margin-bottom: 9px;
+    }
+
+    .dashboard-module p {
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 18px;
+    }
+
+    .module-actions {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .module-actions .btn {
+        font-size: 12px;
+        padding: 9px 12px;
+    }
+
+
+    /* LOWER DASHBOARD AREA */
+
+    .dashboard-lower-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+
+    .dashboard-panel {
+        padding: 22px;
+    }
+
+    .dashboard-panel h2 {
+        margin-bottom: 5px;
+    }
+
+    .dashboard-panel-description {
+        font-size: 12px;
+        color: #68737c;
+        margin-bottom: 18px;
+    }
+
+
+    /* QUICK ACTIONS */
+
+    .quick-action {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 14px 0;
+        border-bottom: 1px solid #e2e5e9;
+        text-decoration: none;
+        color: #20272d;
+    }
+
+    .quick-action:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .quick-action:hover strong {
+        color: #416c20;
+    }
+
+    .quick-action-icon {
+        display: grid;
+        place-items: center;
+        height: 38px;
+        width: 38px;
+        flex: 0 0 38px;
+        border-radius: 8px;
+        background: #eff5e7;
+        color: #416c20;
+    }
+
+    .quick-action-icon svg {
+        width: 19px;
+        height: 19px;
+    }
+
+    .quick-action-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .quick-action-content strong {
+        display: block;
+        font-size: 13px;
+        margin-bottom: 3px;
+    }
+
+    .quick-action-content span {
+        display: block;
+        color: #68737c;
+        font-size: 11px;
+    }
+
+    .quick-action-arrow {
+        color: #68737c;
+        font-size: 19px;
+    }
+
+
+    /* WORKSPACE STATUS */
+
+    .system-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 13px 0;
+        border-bottom: 1px solid #e2e5e9;
+    }
+
+    .system-row:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .system-row-label {
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .system-status {
+        display: inline-block;
+        font-size: 11px;
+        font-weight: 650;
+        padding: 5px 8px;
+        border-radius: 5px;
+        background: #e8f5d9;
+        color: #38661d;
+        white-space: nowrap;
+    }
+
+    .system-status.pending {
+        background: #edf0f2;
+        color: #68737c;
+    }
+
+
+    /* ANALYTICS INFORMATION */
+
+    .dashboard-data-notice {
+        display: flex;
+        align-items: flex-start;
+        gap: 15px;
+        padding: 19px 22px;
+        background: #f9fbf7;
+        border: 1px dashed #ccdcbf;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-data-notice h2 {
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .dashboard-data-notice p {
+        font-size: 13px;
+        margin: 0;
+        line-height: 1.7;
+    }
+
+
+    /* RESPONSIVE DESIGN */
+
+    @media (max-width: 1250px) {
+
+        .dashboard-kpis {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .dashboard-module-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+    }
+
+    @media (max-width: 950px) {
+
+        .dashboard-lower-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .welcome-graphic {
+            display: none;
+        }
+
+    }
+
+    @media (max-width: 650px) {
+
+        .dashboard-heading {
+            flex-wrap: wrap;
+            align-items: flex-start;
+        }
+
+        .dashboard-heading h1 {
+            font-size: 26px;
+        }
+
+        .dashboard-kpis,
+        .dashboard-module-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .dashboard-welcome {
+            padding: 20px;
+        }
+
+        .dashboard-module {
+            min-height: auto;
+        }
+
+        .dashboard-section-heading {
+            flex-wrap: wrap;
+        }
+
+    }
+
+</style>
+
+{% endblock %}
+
+
+{% block content %}
+
+<div class="dashboard-page">
+
+
+    <!-- =====================================
+         PAGE HEADER
+         ===================================== -->
+
+    <div class="dashboard-heading">
+
+        <div>
+
+            <div class="dashboard-eyebrow">
+
+                MARKETING SWEET · SEO OPERATIONS
+
+            </div>
+
+            <h1>Dashboard</h1>
+
+            <p>
+
+                Manage your SEO operations,
+                client campaigns and workspace.
+
+            </p>
+
+        </div>
+
+        <span class="workspace-status">
+
+            Authenticated
+
+        </span>
+
+    </div>
+
+
+    <!-- =====================================
+         WORKSPACE KPI CARDS
+         ===================================== -->
+
+    <div class="dashboard-kpis">
+
+
+        <!-- ACCOUNT STATUS -->
+
+        <article class="dashboard-kpi">
+
+            <div class="dashboard-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M20 13
+                             c0 5-3.5 7.5-8 9
+                             -4.5-1.5-8-4-8-9V6
+                             l8-3 8 3z"/>
+
+                    <path d="m9 12 2 2 4-4"/>
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <div class="dashboard-kpi-label">
+
+                    Account Status
+
+                </div>
+
+                <div class="dashboard-kpi-value">
+
+                    Active
+
+                </div>
+
+                <div class="dashboard-kpi-note">
+
+                    Authenticated workspace
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- USER ROLE -->
+
+        <article class="dashboard-kpi">
+
+            <div class="dashboard-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <circle cx="12"
+                            cy="8"
+                            r="4"/>
+
+                    <path d="M4 21v-2
+                             a6 6 0 0 1 6-6h4
+                             a6 6 0 0 1 6 6v2"/>
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <div class="dashboard-kpi-label">
+
+                    Access Role
+
+                </div>
+
+                <div class="dashboard-kpi-value"
+                     style="font-size:19px;">
+
+                    {{ user.get_role_display }}
+
+                </div>
+
+                <div class="dashboard-kpi-note">
+
+                    Role-based permissions
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- AVAILABLE MODULES -->
+
+        <article class="dashboard-kpi">
+
+            <div class="dashboard-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <rect x="3" y="3"
+                          width="7" height="7"
+                          rx="1"/>
+
+                    <rect x="14" y="3"
+                          width="7" height="7"
+                          rx="1"/>
+
+                    <rect x="3" y="14"
+                          width="7" height="7"
+                          rx="1"/>
+
+                    <rect x="14" y="14"
+                          width="7" height="7"
+                          rx="1"/>
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <div class="dashboard-kpi-label">
+
+                    Platform Modules
+
+                </div>
+
+                <div class="dashboard-kpi-value">
+
+                    02
+
+                </div>
+
+                <div class="dashboard-kpi-note">
+
+                    Foundation and clients
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        <!-- DATA CONNECTION -->
+
+        <article class="dashboard-kpi">
+
+            <div class="dashboard-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <ellipse cx="12"
+                             cy="5"
+                             rx="8"
+                             ry="3"/>
+
+                    <path d="M4 5v7
+                             c0 1.7 3.6 3 8 3
+                             s8-1.3 8-3V5"/>
+
+                    <path d="M4 12v7
+                             c0 1.7 3.6 3 8 3
+                             s8-1.3 8-3v-7"/>
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <div class="dashboard-kpi-label">
+
+                    Data Integration
+
+                </div>
+
+                <div class="dashboard-kpi-value"
+                     style="font-size:19px;">
+
+                    Pending
+
+                </div>
+
+                <div class="dashboard-kpi-note">
+
+                    Google Sheets integration
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </div>
+
+
+    <!-- =====================================
+         WELCOME PANEL
+         ===================================== -->
+
+    <section class="card dashboard-welcome">
+
+        <div>
+
+            <div class="dashboard-eyebrow">
+
+                YOUR WORKSPACE
+
+            </div>
+
+            <h2>
+
+                Welcome back{% if user.first_name %},
+                {{ user.first_name }}{% endif %}.
+
+            </h2>
+
+            <p>
+
+                Your Marketing Sweet workspace is ready.
+                Manage client information, approved target
+                keywords, business details and campaign
+                allocations from one central platform.
+
+            </p>
+
+            <div class="welcome-actions">
+
+                {% if user.is_superuser or user.role == 'admin' or user.role == 'management' or user.role == 'auditor' %}
+
+                    <a class="btn primary"
+                       href="{% url 'clients:list' %}">
+
+                        Manage Clients
+
+                    </a>
+
+                {% endif %}
+
+                <a class="btn"
+                   href="{% url 'accounts:profile' %}">
+
+                    My Profile
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="welcome-graphic"
+             aria-hidden="true">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.5"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 3v18h18"/>
+
+                <path d="m7 14 4-4 4 3 6-7"/>
+
+                <path d="M16 6h5v5"/>
+
+            </svg>
+
+        </div>
+
+    </section>
+
+
+    <!-- =====================================
+         APPLICATION MODULES
+         ===================================== -->
+
+    <div class="dashboard-section-heading">
+
+        <div>
+
+            <h2>Workspace Modules</h2>
+
+            <p>
+
+                Access the available operational tools.
+
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="dashboard-module-grid">
+
+
+        <!-- CLIENT MANAGEMENT MODULE -->
+
+        {% if user.is_superuser or user.role == 'admin' or user.role == 'management' or user.role == 'auditor' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <rect x="3" y="7"
+                                  width="7" height="14"
+                                  rx="1"/>
+
+                            <rect x="10" y="3"
+                                  width="11" height="18"
+                                  rx="1"/>
+
+                            <path d="M6 11h1"/>
+                            <path d="M6 15h1"/>
+                            <path d="M14 7h3"/>
+                            <path d="M14 11h3"/>
+                            <path d="M14 15h3"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">
+
+                        AVAILABLE
+
+                    </span>
+
+                </div>
+
+                <h2>Client Management</h2>
+
+                <p>
+
+                    Manage client profiles, business information,
+                    approved NAP details, target keywords,
+                    landing pages and campaign allocations.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                       href="{% url 'clients:list' %}">
+
+                        View Clients →
+
+                    </a>
+
+                    {% if user.is_superuser or user.role == 'admin' %}
+
+                        <a class="btn"
+                           href="{% url 'clients:create' %}">
+
+                            + Add Client
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- USER MANAGEMENT MODULE -->
+
+        {% if user.is_superuser or user.role == 'admin' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="9"
+                                    cy="7"
+                                    r="4"/>
+
+                            <path d="M2 21v-2
+                                     a4 4 0 0 1 4-4h6
+                                     a4 4 0 0 1 4 4v2"/>
+
+                            <path d="M22 21v-2
+                                     a4 4 0 0 0-3-4"/>
+
+                            <path d="M16 3
+                                     a4 4 0 0 1 0 8"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">
+
+                        AVAILABLE
+
+                    </span>
+
+                </div>
+
+                <h2>User Management</h2>
+
+                <p>
+
+                    Create authorised user accounts,
+                    manage access roles, update staff
+                    information and control account status.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                       href="{% url 'accounts:users' %}">
+
+                        Manage Users →
+
+                    </a>
+
+                    <a class="btn"
+                       href="{% url 'accounts:user_create' %}">
+
+                        + Add User
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <!-- STAFF MANAGEMENT MODULE -->
+
+        {% if user.is_superuser or user.role == 'admin' or user.role == 'management' or user.role == 'auditor' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <circle cx="9" cy="7" r="4"/>
+
+                            <path d="M2 21v-2
+                                    a4 4 0 0 1 4-4h6
+                                    a4 4 0 0 1 4 4v2"/>
+
+                            <path d="M16 3
+                                    a4 4 0 0 1 0 8"/>
+
+                            <path d="M22 21v-2
+                                    a4 4 0 0 0-3-4"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">AVAILABLE</span>
+
+                </div>
+
+                <h2>Team &amp; Performance</h2>
+
+                <p>
+
+                    Manage backlinker profiles, spreadsheet
+                    name aliases, client assignments
+                    and staff access permissions.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                    href="{% url 'staff:list' %}">
+
+                        View Team →
+
+                    </a>
+
+                    {% if user.is_superuser or user.role == 'admin' %}
+
+                        <a class="btn"
+                        href="{% url 'staff:create' %}">
+
+                            + Add Backlinker
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </section>
+
+        {% elif user.role == 'backlinker' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8">
+
+                            <rect x="3" y="3"
+                                width="18" height="18" rx="2"/>
+
+                            <path d="M7 8h10 M7 12h10 M7 16h7"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">AVAILABLE</span>
+
+                </div>
+
+                <h2>My Assigned Clients</h2>
+
+                <p>
+
+                    View your authorised client campaigns,
+                    approved business information and
+                    current target keywords.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                    href="{% url 'staff:my_clients' %}">
+
+                        My Clients →
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <!-- DATA SOURCES MODULE -->
+
+        {% if user.is_superuser or user.role == 'admin' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <ellipse cx="12" cy="5"
+                                    rx="8" ry="3"/>
+
+                            <path d="M4 5v7
+                                    c0 1.7 3.6 3 8 3
+                                    s8-1.3 8-3V5"/>
+
+                            <path d="M4 12v7
+                                    c0 1.7 3.6 3 8 3
+                                    s8-1.3 8-3v-7"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">AVAILABLE</span>
+
+                </div>
+
+                <h2>Google Sheets Data Sources</h2>
+
+                <p>
+
+                    Connect client tracking sheets, validate
+                    worksheet structures, synchronise backlink
+                    records and monitor data availability.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                    href="{% url 'sources:list' %}">
+
+                        Manage Data Sources →
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+        <!-- BACKLINK INTELLIGENCE MODULE -->
+
+        {% if user.is_superuser or user.role == 'admin' or user.role == 'management' or user.role == 'auditor' %}
+
+            <section class="card dashboard-module">
+
+                <div class="module-top">
+
+                    <div class="dashboard-icon">
+
+                        <svg viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round">
+
+                            <path d="M3 3v18h18"/>
+                            <path d="M8 17v-5"/>
+                            <path d="M13 17V8"/>
+                            <path d="M18 17v-8"/>
+
+                        </svg>
+
+                    </div>
+
+                    <span class="module-status">AVAILABLE</span>
+
+                </div>
+
+                <h2>Backlink Intelligence</h2>
+
+                <p>
+
+                    Analyse recorded backlink activity,
+                    referring domains, staff output,
+                    authority scores and data-quality issues.
+
+                </p>
+
+                <div class="module-actions">
+
+                    <a class="btn primary"
+                    href="{% url 'backlinks:index' %}">
+
+                        View Intelligence →
+
+                    </a>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+
+        <!-- ACCOUNT SECURITY MODULE -->
+
+        <section class="card dashboard-module">
+
+            <div class="module-top">
+
+                <div class="dashboard-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <rect x="4"
+                              y="11"
+                              width="16"
+                              height="10"
+                              rx="2"/>
+
+                        <path d="M8 11V7
+                                 a4 4 0 0 1 8 0v4"/>
+
+                        <circle cx="12"
+                                cy="16"
+                                r="1"/>
+
+                    </svg>
+
+                </div>
+
+                <span class="module-status">
+
+                    AVAILABLE
+
+                </span>
+
+            </div>
+
+            <h2>Account & Security</h2>
+
+            <p>
+
+                Manage your personal workspace profile,
+                account credentials, authentication
+                and password security.
+
+            </p>
+
+            <div class="module-actions">
+
+                <a class="btn primary"
+                   href="{% url 'accounts:profile' %}">
+
+                    My Profile →
+
+                </a>
+
+                <a class="btn"
+                   href="{% url 'accounts:password_change' %}">
+
+                    Change Password
+
+                </a>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================
+         QUICK ACTIONS AND SYSTEM STATUS
+         ===================================== -->
+
+    <div class="dashboard-lower-grid">
+
+
+        <!-- QUICK ACTIONS -->
+
+        <section class="card dashboard-panel">
+
+            <h2>Quick Actions</h2>
+
+            <p class="dashboard-panel-description">
+
+                Frequently used workspace operations.
+
+            </p>
+
+
+            {% if user.is_superuser or user.role == 'admin' %}
+
+                <a class="quick-action"
+                   href="{% url 'clients:create' %}">
+
+                    <span class="quick-action-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round">
+
+                            <path d="M12 5v14"/>
+                            <path d="M5 12h14"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="quick-action-content">
+
+                        <strong>Register New Client</strong>
+
+                        <span>
+
+                            Create a new business and campaign profile.
+
+                        </span>
+
+                    </span>
+
+                    <span class="quick-action-arrow">›</span>
+
+                </a>
+
+
+                <a class="quick-action"
+                   href="{% url 'accounts:user_create' %}">
+
+                    <span class="quick-action-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="9"
+                                    cy="7"
+                                    r="4"/>
+
+                            <path d="M2 21v-2
+                                     a4 4 0 0 1 4-4h6
+                                     a4 4 0 0 1 4 4v2"/>
+
+                            <path d="M19 8v6"/>
+                            <path d="M16 11h6"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="quick-action-content">
+
+                        <strong>Create User Account</strong>
+
+                        <span>
+
+                            Add an authorised workspace user.
+
+                        </span>
+
+                    </span>
+
+                    <span class="quick-action-arrow">›</span>
+
+                </a>
+
+            {% endif %}
+
+
+            {% if user.is_superuser or user.role == 'admin' or user.role == 'management' or user.role == 'auditor' %}
+
+                <a class="quick-action"
+                   href="{% url 'clients:list' %}">
+
+                    <span class="quick-action-icon">
+
+                        <svg viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.8"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="11"
+                                    cy="11"
+                                    r="7"/>
+
+                            <path d="m20 20-4-4"/>
+
+                        </svg>
+
+                    </span>
+
+                    <span class="quick-action-content">
+
+                        <strong>Search Client Directory</strong>
+
+                        <span>
+
+                            Filter clients by industry, location
+                            and campaign status.
+
+                        </span>
+
+                    </span>
+
+                    <span class="quick-action-arrow">›</span>
+
+                </a>
+
+            {% endif %}
+
+
+            <a class="quick-action"
+               href="{% url 'accounts:profile' %}">
+
+                <span class="quick-action-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round">
+
+                        <circle cx="12"
+                                cy="8"
+                                r="4"/>
+
+                        <path d="M4 21v-2
+                                 a6 6 0 0 1 6-6h4
+                                 a6 6 0 0 1 6 6v2"/>
+
+                    </svg>
+
+                </span>
+
+                <span class="quick-action-content">
+
+                    <strong>Update My Profile</strong>
+
+                    <span>
+
+                        Manage your personal account information.
+
+                    </span>
+
+                </span>
+
+                <span class="quick-action-arrow">›</span>
+
+            </a>
+
+        </section>
+
+
+        <!-- SYSTEM STATUS -->
+
+        <section class="card dashboard-panel">
+
+            <h2>Workspace Status</h2>
+
+            <p class="dashboard-panel-description">
+
+                Current application capabilities.
+
+            </p>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Authentication
+
+                </span>
+
+                <span class="system-status">
+
+                    Active
+
+                </span>
+
+            </div>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Account Permissions
+
+                </span>
+
+                <span class="system-status">
+
+                    Enabled
+
+                </span>
+
+            </div>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Client Management
+
+                </span>
+
+                <span class="system-status">
+
+                    Available
+
+                </span>
+
+            </div>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Staff & Client Assignments
+
+                </span>
+
+                <span class="system-status pending">
+
+                    Planned
+
+                </span>
+
+            </div>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Google Sheets Synchronisation
+
+                </span>
+
+                <span class="system-status pending">
+
+                    Pending
+
+                </span>
+
+            </div>
+
+
+            <div class="system-row">
+
+                <span class="system-row-label">
+
+                    Backlink Analytics
+
+                </span>
+
+                <span class="system-status pending">
+
+                    Pending
+
+                </span>
+
+            </div>
+
+        </section>
+
+    </div>
+
+
+    <!-- =====================================
+         ANALYTICS INFORMATION
+         ===================================== -->
+
+    <section class="dashboard-data-notice">
+
+        <div class="dashboard-icon">
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 3v18h18"/>
+
+                <path d="M8 17v-5"/>
+
+                <path d="M13 17V8"/>
+
+                <path d="M18 17v-8"/>
+
+            </svg>
+
+        </div>
+
+        <div>
+
+            <h2>Backlink Analytics & Performance Intelligence</h2>
+
+            <p>
+
+                Performance charts, backlink statistics,
+                campaign achievement, staff productivity,
+                domain authority and audit findings will
+                become available after connecting authorised
+                Google Sheets data sources.
+
+                Until then, the system will not display
+                estimated or unverified SEO metrics.
+
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+{% endblock %}

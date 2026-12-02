@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}User Management{% endblock %}
+
+{% block breadcrumb %}User Management{% endblock %}
+
+{% block content %}
+
+<div class="heading">
+
+    <div>
+
+        <h1>User Management</h1>
+
+        <p>
+            Manage authorised workspace users,
+            access roles and account status.
+        </p>
+
+    </div>
+
+    <a class="btn primary"
+       href="{% url 'accounts:user_create' %}">
+
+        + Add User
+
+    </a>
+
+</div>
+
+<section class="card table-card">
+
+    <div class="table-scroll">
+
+        <table>
+
+            <thead>
+
+                <tr>
+
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for account in users %}
+
+                    <tr>
+
+                        <td>
+                            {{ account.get_full_name|default:"—" }}
+                        </td>
+
+                        <td>{{ account.email }}</td>
+
+                        <td>
+                            {{ account.get_role_display }}
+                        </td>
+
+                        <td>
+
+                            {% if account.is_active %}
+
+                                <span class="status">
+                                    Active
+                                </span>
+
+                            {% else %}
+
+                                <span class="status inactive">
+                                    Inactive
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+
+                            <a class="btn"
+                               href="{% url 'accounts:user_edit' account.pk %}">
+
+                                Edit
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                {% empty %}
+
+                    <tr>
+
+                        <td colspan="5">
+
+                            No manageable users yet.
+                            Create an authorised account
+                            to get started.
+
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+{% endblock %}

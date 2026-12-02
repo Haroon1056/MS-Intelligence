@@ -1,0 +1,366 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Data Sources{% endblock %}
+{% block breadcrumb %}Data Sources{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/sources.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page source-page">
+
+    <div class="heading">
+
+        <div>
+            <h1>Data Sources</h1>
+            <p>
+                Manage Google Sheets connections,
+                synchronisation and data availability.
+            </p>
+        </div>
+
+        <a class="btn primary"
+           href="{% url 'clients:list' %}">
+            Manage Client Sources
+        </a>
+
+    </div>
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+            <div class="kpi-icon">▦</div>
+            <div>
+                <div class="kpi-label">Client Accounts</div>
+                <div class="kpi-number">{{ total_clients }}</div>
+                <div class="kpi-note">Within current search</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">◎</div>
+            <div>
+                <div class="kpi-label">Registered URLs</div>
+                <div class="kpi-number">{{ registered }}</div>
+                <div class="kpi-note">Tracking sheets registered</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">✓</div>
+            <div>
+                <div class="kpi-label">Synchronised</div>
+                <div class="kpi-number">{{ synchronised }}</div>
+                <div class="kpi-note">Latest refresh successful</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">!</div>
+            <div>
+                <div class="kpi-label">Refresh Failures</div>
+                <div class="kpi-number">{{ failed }}</div>
+                <div class="kpi-note">Administrator review required</div>
+            </div>
+        </article>
+
+    </div>
+
+    <section class="source-security">
+
+        <strong>Read-only Google Sheets integration</strong>
+
+        <p>
+            Only approved yearly Backlinks worksheets
+            and permitted columns are requested.
+            Account email, username and password columns
+            are excluded from the import.
+        </p>
+
+    </section>
+
+    <form method="get" class="client-toolbar">
+
+        <div class="filter-grid source-filter-grid">
+
+            <div>
+
+                <label for="source-search">Search Clients</label>
+
+                <input type="search"
+                       id="source-search"
+                       name="q"
+                       value="{{ search }}"
+                       placeholder="Client name or industry">
+
+            </div>
+
+            <div>
+
+                <label for="source-status">Source Status</label>
+
+                <select id="source-status" name="status">
+
+                    <option value="">All statuses</option>
+
+                    {% for item in statuses %}
+
+                        <option value="{{ item }}"
+                            {% if selected_status == item %}
+                                selected
+                            {% endif %}>
+                            {{ item }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <a class="btn"
+                   href="{% url 'sources:list' %}">
+                    Reset
+                </a>
+
+                <button type="submit" class="primary">
+                    Apply Filters
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <section class="client-table-card source-section">
+
+        <div class="table-heading">
+
+            <div>
+                <h2>Client Data Connections</h2>
+                <p>
+                    {{ page_obj.paginator.count }}
+                    matching client sources
+                </p>
+            </div>
+
+        </div>
+
+        <div class="table-scroll">
+
+            <table class="client-table source-table">
+
+                <thead>
+
+                    <tr>
+                        <th>Client</th>
+                        <th>Source Status</th>
+                        <th>Worksheets</th>
+                        <th>Records</th>
+                        <th>Last Successful Sync</th>
+                        <th>Actions</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for row in page_obj %}
+
+                        <tr>
+
+                            <td>
+
+                                <div class="client-identity">
+
+                                    <div class="client-avatar">
+                                        {{ row.client.initials }}
+                                    </div>
+
+                                    <div>
+
+                                        <a class="client-name"
+                                           href="{% url 'clients:detail' row.client.pk %}">
+                                            {{ row.client.name }}
+                                        </a>
+
+                                        <div class="table-secondary">
+                                            {{ row.client.industry }}
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+                            <td>
+
+                                <span class="client-status
+                                    {% if row.status == 'Synchronised' %}
+                                        source-status-good
+                                    {% elif row.status == 'Refresh failed' %}
+                                        source-status-error
+                                    {% else %}
+                                        source-status-waiting
+                                    {% endif %}">
+
+                                    {{ row.status }}
+
+                                </span>
+
+                            </td>
+
+                            <td class="table-number">
+
+                                {% if row.snapshot %}
+                                    {{ row.snapshot.summary.tab_count }}
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+                            <td class="table-number">
+
+                                {% if row.snapshot %}
+                                    {{ row.snapshot.summary.records }}
+                                {% else %}
+                                    —
+                                {% endif %}
+
+                            </td>
+
+                            <td class="table-secondary">
+
+                                {% if row.snapshot %}
+
+                                    {{ row.snapshot.finished_at|date:"d M Y, H:i" }}
+
+                                    {% if row.stale %}
+                                        <div>Previous snapshot</div>
+                                    {% endif %}
+
+                                {% else %}
+                                    Not imported
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="row-actions">
+
+                                    <a class="btn small-btn"
+                                       href="{% url 'sources:detail' row.client.pk %}">
+                                        View
+                                    </a>
+
+                                    {% if row.can_sync %}
+
+                                        <form method="post"
+                                              action="{% url 'sources:sync' row.client.pk %}">
+
+                                            {% csrf_token %}
+
+                                            <button type="submit"
+                                                    class="small-btn primary">
+                                                Sync
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+                            <td colspan="6">
+                                No matching client sources.
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="client-pagination">
+
+            <span class="table-secondary">
+
+                Showing {{ page_obj.start_index }} –
+                {{ page_obj.end_index }} of
+                {{ page_obj.paginator.count }}
+
+            </span>
+
+            <div class="pagination-controls">
+
+                {% if page_obj.has_previous %}
+
+                    <a class="btn small-btn"
+                       href="{% querystring page=page_obj.previous_page_number %}">
+                        Previous
+                    </a>
+
+                {% endif %}
+
+                <span class="page-current">
+                    {{ page_obj.number }}
+                </span>
+
+                {% if page_obj.has_next %}
+
+                    <a class="btn small-btn"
+                       href="{% querystring page=page_obj.next_page_number %}">
+                        Next
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="card">
+
+        <h2>Bulk &amp; Scheduled Refresh</h2>
+
+        <p>
+            Run the authorised background management command
+            to refresh all enabled client sources sequentially.
+        </p>
+
+        <div class="source-code">python manage.py sync_sources</div>
+
+        <p class="source-note">
+
+            Automatic refresh can be configured in Windows
+            Task Scheduler. No browser session is required.
+
+        </p>
+
+    </section>
+
+</div>
+
+{% endblock %}

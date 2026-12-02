@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block breadcrumb %}Team / {{ title }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page staff-page">
+
+    <a class="client-back" href="{{ cancel_url }}">
+        ← Back
+    </a>
+
+    <div class="heading">
+
+        <div>
+
+            <h1>{{ title }}</h1>
+
+            <p>{{ description }}</p>
+
+        </div>
+
+    </div>
+
+    <section class="card client-form-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for hidden in form.hidden_fields %}
+                {{ hidden }}
+                {{ hidden.errors }}
+            {% endfor %}
+
+            <div class="client-form-grid">
+
+                {% for field in form.visible_fields %}
+
+                    <div class="client-field {% if field.name == 'notes' or field.name == 'user' or field.name == 'label' or field.name == 'client' %}full{% endif %}">
+
+                        {% if field.field.widget.input_type == 'checkbox' %}
+
+                            <label class="check">
+
+                                {{ field }}
+                                {{ field.label }}
+
+                            </label>
+
+                        {% else %}
+
+                            <label for="{{ field.id_for_label }}">
+
+                                {{ field.label }}
+
+                                {% if field.field.required %}
+
+                                    <span style="color:#a1272a">*</span>
+
+                                {% endif %}
+
+                            </label>
+
+                            {{ field }}
+
+                        {% endif %}
+
+                        {% if field.help_text %}
+
+                            <small class="helptext">
+                                {{ field.help_text }}
+                            </small>
+
+                        {% endif %}
+
+                        {{ field.errors }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="client-form-footer">
+
+                <a class="btn" href="{{ cancel_url }}">
+                    Cancel
+                </a>
+
+                <button class="primary" type="submit">
+                    Save Changes
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

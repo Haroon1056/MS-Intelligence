@@ -1,0 +1,163 @@
+/* MARKETING SWEET — BACKLINK INTELLIGENCE */
+
+.intelligence-page .analytics-kpis {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.intelligence-page .analytics-filters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.intelligence-page .analytics-section {
+    margin-bottom: 20px;
+}
+
+.intelligence-page .analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr)
+        minmax(0, 1fr);
+    gap: 18px;
+    margin-bottom: 20px;
+    align-items: start;
+}
+
+.intelligence-page .analytics-panel {
+    padding: 21px;
+    min-width: 0;
+}
+
+.intelligence-page .analytics-panel h2 {
+    font-size: 19px;
+    margin-bottom: 6px;
+}
+
+.intelligence-page .analytics-note {
+    font-size: 12px;
+    color: #68737c;
+    line-height: 1.6;
+}
+
+.intelligence-page .analytics-coverage {
+    padding: 16px 20px;
+    background: #f5f8f0;
+    border: 1px solid #dce8d2;
+    border-radius: 9px;
+    margin-bottom: 20px;
+}
+
+.intelligence-page .analytics-warning {
+    background: #fff8ec;
+    border-color: #ecd8a6;
+}
+
+.intelligence-page .analytics-coverage p {
+    margin: 5px 0 0;
+}
+
+.intelligence-page .metric-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.intelligence-page .metric-tile {
+    padding: 17px;
+    background: #f7f9fa;
+    border: 1px solid #e2e5e9;
+    border-radius: 8px;
+}
+
+.intelligence-page .metric-tile strong {
+    display: block;
+    margin: 7px 0;
+    font-size: 27px;
+    color: #20272d;
+}
+
+.intelligence-page .type-row {
+    padding: 13px 0;
+}
+
+.intelligence-page .type-row-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.intelligence-page .type-progress {
+    height: 8px;
+    background: #edf0f2;
+    border-radius: 5px;
+    overflow: hidden;
+}
+
+.intelligence-page .type-progress span {
+    display: block;
+    height: 100%;
+    background: #9dce69;
+    border-radius: 5px;
+}
+
+.intelligence-page .analytics-table {
+    min-width: 0;
+    width: 100%;
+}
+
+.intelligence-page .analytics-table th,
+.intelligence-page .analytics-table td {
+    padding: 12px 13px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.intelligence-page .large-table {
+    min-width: 620px;
+}
+
+.intelligence-page .issue-count {
+    font-weight: 700;
+    color: #875400;
+}
+
+.intelligence-page .analytics-details {
+    margin-bottom: 20px;
+}
+
+.intelligence-page .analytics-details summary {
+    font-weight: 650;
+    cursor: pointer;
+    padding: 17px;
+}
+
+.intelligence-page .analytics-details[open] summary {
+    border-bottom: 1px solid #e2e5e9;
+}
+
+@media (max-width: 1250px) {
+    .intelligence-page .analytics-kpis,
+    .intelligence-page .analytics-filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 950px) {
+    .intelligence-page .analytics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 650px) {
+    .intelligence-page .analytics-kpis,
+    .intelligence-page .analytics-filters,
+    .intelligence-page .metric-list {
+        grid-template-columns: 1fr;
+    }
+}

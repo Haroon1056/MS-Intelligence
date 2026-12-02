@@ -1,0 +1,1302 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ client.name }}{% endblock %}
+{% block breadcrumb %}Clients / {{ client.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/clients.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page">
+
+    <a class="client-back"
+       href="{% url 'clients:list' %}?month={{ month_value }}">
+        ← All Clients
+    </a>
+
+    <!-- CLIENT PROFILE HEADER -->
+
+    <section class="card client-profile-header">
+
+        <div class="client-profile-identity">
+
+            <div class="client-avatar client-profile-avatar">
+                {{ client.initials }}
+            </div>
+
+            <div>
+
+                <h1>{{ client.name }}</h1>
+
+                <div class="client-profile-meta">
+
+                    <span class="client-status {{ client.status }}">
+                        {{ client.get_status_display }}
+                    </span>
+
+                    <span>{{ client.industry }}</span>
+
+                    <span>{{ client.location_display }}</span>
+
+                    <a href="{{ client.website }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        {{ client.website }}
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="client-actions">
+
+            {% if can_manage %}
+
+                <a class="btn primary"
+                   href="{% url 'clients:edit' client.pk %}">
+
+                    Edit Client
+
+                </a>
+
+                <a class="btn danger-outline"
+                   href="{% url 'clients:archive' client.pk %}">
+
+                    Archive
+
+                </a>
+
+            {% elif can_admin and client.status == 'archived' %}
+
+                <form method="post"
+                      action="{% url 'clients:restore' client.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit"
+                            class="primary">
+
+                        Restore Client
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    <!-- REPORTING PERIOD -->
+
+    <div class="section-top">
+
+        <div>
+
+            <strong>Reporting period</strong>
+
+            <div class="table-secondary">
+                {{ selected_month|date:"F Y" }}
+            </div>
+
+        </div>
+
+        <form method="get"
+              class="inline-month-filter">
+
+            <input type="hidden"
+                   name="tab"
+                   value="{{ tab }}">
+
+            <input type="month"
+                   aria-label="Reporting month"
+                   name="month"
+                   value="{{ month_value }}">
+
+            <button type="submit"
+                    class="btn">
+
+                Apply
+
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- KPI CARDS -->
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">◎</div>
+
+            <div>
+
+                <div class="kpi-label">
+                    Monthly allocation
+                </div>
+
+                <div class="kpi-number">
+
+                    {% if current_allocation %}
+
+                        {{ current_allocation.target_links }}
+
+                    {% else %}
+
+                        —
+
+                    {% endif %}
+
+                </div>
+
+                <div class="kpi-note">
+
+                    {{ selected_month|date:"F Y" }}
+
+                </div>
+
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">↗</div>
+
+            <div>
+
+                <div class="kpi-label">
+                    Recorded backlinks
+                </div>
+
+                <div class="kpi-number">—</div>
+
+                <div class="kpi-note">
+                    Analytics not connected
+                </div>
+
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">⌕</div>
+
+            <div>
+
+                <div class="kpi-label">
+                    Active keywords
+                </div>
+
+                <div class="kpi-number">
+                    {{ active_keywords }}
+                </div>
+
+                <div class="kpi-note">
+                    Configured target pairs
+                </div>
+
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">✓</div>
+
+            <div>
+
+                <div class="kpi-label">NAP information</div>
+
+                {% if nap.is_approved %}
+
+                    <div class="kpi-number"
+                         style="font-size:19px">
+
+                        Approved
+
+                    </div>
+
+                    <div class="kpi-note">
+                        {{ nap.approved_at|date:"d M Y" }}
+                    </div>
+
+                {% elif nap %}
+
+                    <div class="kpi-number"
+                         style="font-size:19px">
+
+                        Draft
+
+                    </div>
+
+                    <div class="kpi-note">
+                        Requires approval
+                    </div>
+
+                {% else %}
+
+                    <div class="kpi-number"
+                         style="font-size:19px">
+
+                        Pending
+
+                    </div>
+
+                    <div class="kpi-note">
+                        Not configured
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    </div>
+
+    <!-- PROFILE NAVIGATION -->
+
+    <nav class="detail-tabs"
+         aria-label="Client profile sections">
+
+        <a href="{% querystring tab='overview' %}"
+           {% if tab == 'overview' %}
+               aria-current="page"
+           {% endif %}>
+
+            Overview
+
+        </a>
+
+        <a href="{% querystring tab='keywords' %}"
+           {% if tab == 'keywords' %}
+               aria-current="page"
+           {% endif %}>
+
+            Keywords & Landing Pages
+
+        </a>
+
+        <a href="{% querystring tab='allocations' %}"
+           {% if tab == 'allocations' %}
+               aria-current="page"
+           {% endif %}>
+
+            Campaign Allocations
+
+        </a>
+
+        <a href="{% querystring tab='nap' %}"
+           {% if tab == 'nap' %}
+               aria-current="page"
+           {% endif %}>
+
+            NAP Information
+
+        </a>
+
+        <a href="{% querystring tab='activity' %}"
+           {% if tab == 'activity' %}
+               aria-current="page"
+           {% endif %}>
+
+            Activity History
+
+        </a>
+
+        {% if can_admin %}
+
+            <a href="{% querystring tab='source' %}"
+               {% if tab == 'source' %}
+                   aria-current="page"
+               {% endif %}>
+
+                Google Sheets
+
+            </a>
+
+        {% endif %}
+
+    </nav>
+
+    <!-- OVERVIEW TAB -->
+
+    {% if tab == 'overview' %}
+
+        <div class="detail-grid">
+
+            <div class="detail-stack">
+
+                <section class="card">
+
+                    <div class="section-top">
+
+                        <h2>Campaign progress</h2>
+
+                        {% if can_manage %}
+
+                            <a class="btn small-btn"
+                               href="{% url 'clients:allocation_add' client.pk %}">
+
+                                + Allocation
+
+                            </a>
+
+                            <a class="btn primary"
+                                href="{% url 'backlinks:index' %}?client={{ client.pk }}&amp;month={{ month_value }}">
+
+                                View Backlink Intelligence →
+
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    <dl class="info-grid">
+
+                        <div>
+
+                            <dt>Approved monthly target</dt>
+
+                            <dd>
+
+                                {% if current_allocation %}
+
+                                    {{ current_allocation.target_links }}
+                                    backlinks
+
+                                {% else %}
+
+                                    Not configured
+
+                                {% endif %}
+
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Standard monthly target</dt>
+
+                            <dd>
+
+                                {{ client.standard_monthly_allocation|default_if_none:"Not configured" }}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                    <div class="data-pending">
+
+                        <strong>Client Performance Intelligence</strong>
+
+                        <p>
+                            Open Backlink Intelligence to analyse the latest
+                            imported output, backlink types, referring domains,
+                            authority scores and potential quality issues.
+                        </p>
+
+                    </div>
+
+                </section>
+
+                <section class="card">
+
+                    <div class="section-top">
+
+                        <h2>Recent activity</h2>
+
+                        <a href="{% querystring tab='activity' %}">
+
+                            View all
+
+                        </a>
+
+                    </div>
+
+                    {% for event in events|slice:":5" %}
+
+                        <div class="activity-row">
+
+                            <span class="activity-dot"></span>
+
+                            <div>
+
+                                <strong>{{ event.action }}</strong>
+
+                                <p>{{ event.description }}</p>
+
+                                <span class="activity-time">
+
+                                    {{ event.created_at|date:"d M Y, H:i" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>No recorded changes yet.</p>
+
+                    {% endfor %}
+
+                </section>
+
+            </div>
+
+            <div class="detail-stack">
+
+                <section class="card">
+
+                    <div class="section-top">
+
+                        <h2>Client information</h2>
+
+                    </div>
+
+                    <dl class="info-grid">
+
+                        <div>
+
+                            <dt>Business name</dt>
+
+                            <dd>{{ client.name }}</dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Industry</dt>
+
+                            <dd>{{ client.industry }}</dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>City</dt>
+
+                            <dd>{{ client.city|default:"—" }}</dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>State</dt>
+
+                            <dd>
+                                {{ client.get_state_display|default:"—" }}
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Country</dt>
+
+                            <dd>{{ client.country }}</dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Campaign start</dt>
+
+                            <dd>
+
+                                {{ client.campaign_start|date:"d M Y"|default:"Not configured" }}
+
+                            </dd>
+
+                        </div>
+
+                        <div class="full">
+
+                            <dt>Business website</dt>
+
+                            <dd>
+
+                                <a href="{{ client.website }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ client.website }}
+
+                                </a>
+
+                            </dd>
+
+                        </div>
+
+                        <div class="full">
+
+                            <dt>Internal notes</dt>
+
+                            <dd>
+
+                                {{ client.notes|default:"No notes recorded."|linebreaksbr }}
+
+                            </dd>
+
+                        </div>
+
+                    </dl>
+
+                </section>
+
+                <section class="card">
+
+                    <div class="section-top">
+
+                        <h2>Assigned Backlinkers</h2>
+
+                        {% if can_admin %}
+
+                            <a class="btn small-btn"
+                            href="{% url 'staff:list' %}">
+                                Manage Team
+                            </a>
+
+                        {% endif %}
+
+                    </div>
+
+                    {% for assignment in assigned_staff %}
+
+                        <div class="activity-row">
+
+                            <div class="client-avatar">
+                                {{ assignment.staff.initials }}
+                            </div>
+
+                            <div>
+
+                                <a class="client-name"
+                                href="{% url 'staff:detail' assignment.staff.pk %}">
+
+                                    {{ assignment.staff.display_name }}
+
+                                </a>
+
+                                <p>{{ assignment.staff.job_title }}</p>
+
+                                <span class="activity-time">
+
+                                    Assigned since
+                                    {{ assignment.starts_on|date:"d M Y" }}
+
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    {% empty %}
+
+                        <p>No current backlinker assignments.</p>
+
+                    {% endfor %}
+
+                </section>
+
+                {% if can_manage %}
+
+                    <section class="card">
+
+                        <h2>Quick actions</h2>
+
+                        <div class="client-actions">
+
+                            <a class="btn"
+                               href="{% url 'clients:keyword_add' client.pk %}">
+
+                                + Keyword
+
+                            </a>
+
+                            <a class="btn"
+                               href="{% url 'clients:nap_edit' client.pk %}">
+
+                                Edit NAP
+
+                            </a>
+
+                            <a class="btn"
+                               href="{% url 'clients:campaign_plan' client.pk %}">
+
+                                Campaign Plan
+
+                            </a>
+
+                        </div>
+
+                    </section>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    <!-- KEYWORDS TAB -->
+
+    {% elif tab == 'keywords' %}
+
+        <section class="client-table-card">
+
+            <div class="table-heading">
+
+                <div>
+
+                    <h2>Keywords & Landing Pages</h2>
+
+                    <p>
+                        Manage approved keyword and URL pairs.
+                    </p>
+
+                </div>
+
+                {% if can_manage %}
+
+                    <a class="btn primary"
+                       href="{% url 'clients:keyword_add' client.pk %}">
+
+                        + Add Keyword
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            <div class="table-scroll">
+
+                <table class="client-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Target keyword</th>
+                            <th>Landing page URL</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for target in targets %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>{{ target.keyword }}</strong>
+                                </td>
+
+                                <td>
+
+                                    <a href="{{ target.target_url }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+
+                                        {{ target.target_url }}
+
+                                    </a>
+
+                                </td>
+
+                                <td>
+
+                                    {% if target.is_active %}
+
+                                        <span class="client-status active">
+
+                                            Active
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="client-status archived">
+
+                                            Retired
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if can_manage %}
+
+                                        <a class="btn small-btn"
+                                           href="{% url 'clients:keyword_edit' client.pk target.pk %}">
+
+                                            Edit
+
+                                        </a>
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    No target keywords configured.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    <!-- ALLOCATIONS TAB -->
+
+    {% elif tab == 'allocations' %}
+
+        <section class="client-table-card">
+
+            <div class="table-heading">
+
+                <div>
+
+                    <h2>Monthly Allocations</h2>
+
+                    <p>
+                        Approved targets and campaign history.
+                    </p>
+
+                </div>
+
+                {% if can_manage %}
+
+                    <div class="client-actions">
+
+                        <a class="btn"
+                           href="{% url 'clients:campaign_plan' client.pk %}">
+
+                            Generate Campaign Plan
+
+                        </a>
+
+                        <a class="btn primary"
+                           href="{% url 'clients:allocation_add' client.pk %}">
+
+                            + Allocation
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+            </div>
+
+            <div class="table-scroll">
+
+                <table class="client-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Month</th>
+                            <th>Approved target</th>
+                            <th>Recorded output</th>
+                            <th>Achievement</th>
+                            <th>Source</th>
+                            <th>Notes</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in allocations %}
+
+                            <tr>
+
+                                <td>
+                                    {{ item.month|date:"F Y" }}
+                                </td>
+
+                                <td class="table-number">
+
+                                    {{ item.target_links }}
+
+                                </td>
+
+                                <td class="table-secondary">—</td>
+
+                                <td class="table-secondary">—</td>
+
+                                <td>
+                                    {{ item.get_source_display }}
+                                </td>
+
+                                <td>{{ item.notes|default:"—" }}</td>
+
+                                <td>
+
+                                    {% if can_manage %}
+
+                                        <a class="btn small-btn"
+                                           href="{% url 'clients:allocation_edit' client.pk item.pk %}">
+
+                                            Edit
+
+                                        </a>
+
+                                    {% else %}
+
+                                        —
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+
+                                <td colspan="7">
+
+                                    No monthly allocations configured.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    <!-- NAP TAB -->
+
+    {% elif tab == 'nap' %}
+
+        <section class="card">
+
+            <div class="section-top">
+
+                <div>
+
+                    <h2>Official Business & NAP Details</h2>
+
+                    <p>
+                        Use approved information for business listings.
+                    </p>
+
+                </div>
+
+                {% if can_manage %}
+
+                    <a class="btn primary"
+                       href="{% url 'clients:nap_edit' client.pk %}">
+
+                        Edit NAP
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+            {% if nap %}
+
+                {% if nap.is_approved %}
+
+                    <span class="client-status approved">
+
+                        Approved
+
+                    </span>
+
+                {% else %}
+
+                    <span class="client-status draft">
+
+                        Draft — Not approved
+
+                    </span>
+
+                {% endif %}
+
+                <dl class="info-grid">
+
+                    <div>
+
+                        <dt>Official business name</dt>
+
+                        <dd>{{ nap.business_name|default:"—" }}</dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Phone</dt>
+
+                        <dd>{{ nap.phone|default:"—" }}</dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Business email</dt>
+
+                        <dd>{{ nap.business_email|default:"—" }}</dd>
+
+                    </div>
+
+                    <div>
+
+                        <dt>Address type</dt>
+
+                        <dd>{{ nap.get_address_visibility_display }}</dd>
+
+                    </div>
+
+                    <div class="full">
+
+                        <dt>Public address</dt>
+
+                        <dd>
+
+                            {% if nap.address_visibility == 'service_area' %}
+
+                                Address hidden
+
+                            {% else %}
+
+                                {{ nap.public_address|default:"—"|linebreaksbr }}
+
+                            {% endif %}
+
+                        </dd>
+
+                    </div>
+
+                    <div class="full">
+
+                        <dt>Service area</dt>
+
+                        <dd>{{ nap.service_area|default:"—" }}</dd>
+
+                    </div>
+
+                    <div class="full">
+
+                        <dt>Official website</dt>
+
+                        <dd>{{ nap.website|default:"—" }}</dd>
+
+                    </div>
+
+                    {% if nap.is_approved %}
+
+                        <div>
+
+                            <dt>Approved on</dt>
+
+                            <dd>
+
+                                {{ nap.approved_at|date:"d M Y, H:i" }}
+
+                            </dd>
+
+                        </div>
+
+                        <div>
+
+                            <dt>Approved by</dt>
+
+                            <dd>{{ nap.approved_by|default:"—" }}</dd>
+
+                        </div>
+
+                    {% endif %}
+
+                </dl>
+
+                {% if can_manage and not nap.is_approved %}
+
+                    <hr>
+
+                    {% if nap.is_ready %}
+
+                        <p>
+                            Confirm these details against official
+                            client information before approving.
+                        </p>
+
+                        <form method="post"
+                              action="{% url 'clients:nap_approve' client.pk %}">
+
+                            {% csrf_token %}
+
+                            <button type="submit"
+                                    class="primary">
+
+                                Approve Verified Details
+
+                            </button>
+
+                        </form>
+
+                    {% else %}
+
+                        <p>
+
+                            Complete the required business
+                            information before approval.
+
+                        </p>
+
+                    {% endif %}
+
+                {% endif %}
+
+            {% else %}
+
+                <div class="client-empty">
+
+                    <div class="kpi-icon">◎</div>
+
+                    <h2>No NAP information configured</h2>
+
+                    <p>
+
+                        Add the official business information.
+                        Never invent missing client details.
+
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    <!-- ACTIVITY HISTORY TAB -->
+
+    {% elif tab == 'activity' %}
+
+        <section class="card">
+
+            <h2>Client Activity History</h2>
+
+            <p>
+                The latest 30 recorded configuration changes.
+            </p>
+
+            {% for event in events %}
+
+                <div class="activity-row">
+
+                    <span class="activity-dot"></span>
+
+                    <div>
+
+                        <strong>{{ event.action }}</strong>
+
+                        <p>{{ event.description }}</p>
+
+                        <span class="activity-time">
+
+                            {{ event.created_at|date:"d M Y, H:i" }}
+
+                            · {{ event.actor|default:"System" }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <p>No activity recorded.</p>
+
+            {% endfor %}
+
+        </section>
+
+    <!-- DATA SOURCE TAB -->
+
+    {% elif tab == 'source' and can_admin %}
+
+    <section class="card">
+
+        <div class="section-top">
+
+            <div>
+
+                <h2>Google Sheets Data Source</h2>
+
+                <p>
+
+                    Manage the authorised spreadsheet
+                    connection for this client.
+
+                </p>
+
+            </div>
+
+            {% if can_manage %}
+
+                <a class="btn"
+                   href="{% url 'clients:edit' client.pk %}">
+
+                    Edit Spreadsheet URL
+
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        <span class="client-status
+            {% if source_state.status == 'Synchronised' %}
+                active
+            {% else %}
+                draft
+            {% endif %}">
+
+            {{ source_state.status }}
+
+        </span>
+
+        {% if client.source_sheet_url %}
+
+            <a class="source-url"
+               href="{{ client.source_sheet_url }}"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                {{ client.source_sheet_url }}
+
+            </a>
+
+        {% else %}
+
+            <p>No spreadsheet URL registered.</p>
+
+        {% endif %}
+
+        {% if source_state.snapshot %}
+
+            <dl class="info-grid">
+
+                <div>
+
+                    <dt>Recognised backlink records</dt>
+
+                    <dd>
+
+                        {{ source_state.snapshot.summary.records }}
+
+                    </dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Last successful refresh</dt>
+
+                    <dd>
+
+                        {{ source_state.snapshot.finished_at|date:"d M Y, H:i" }}
+
+                    </dd>
+
+                </div>
+
+            </dl>
+
+            {% if source_state.stale %}
+
+                <p>Previous successful snapshot displayed.</p>
+
+            {% endif %}
+
+        {% endif %}
+
+        <hr>
+
+        <a class="btn primary"
+           href="{% url 'sources:detail' client.pk %}">
+
+            Open Data Source Workspace →
+
+        </a>
+
+        <div class="data-pending">
+
+            <strong>Read-only connection</strong>
+
+            <p>
+
+                Connection testing, worksheet detection,
+                staff identification and refresh history
+                are managed in the Data Sources workspace.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

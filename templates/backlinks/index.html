@@ -1,0 +1,796 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Backlink Intelligence{% endblock %}
+{% block breadcrumb %}Backlink Intelligence{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/clients.css' %}">
+<link rel="stylesheet"
+      href="{% static 'css/backlinks.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page intelligence-page">
+
+    <div class="heading">
+        <div>
+            <h1>Backlink Intelligence</h1>
+            <p>
+                Analyse client output, staff activity,
+                referring domains and backlink quality.
+            </p>
+        </div>
+
+        {% if user.is_superuser or user.role == 'admin' %}
+            <a class="btn"
+               href="{% url 'sources:list' %}">
+                Manage Data Sources
+            </a>
+        {% endif %}
+    </div>
+
+    <p><a class="btn primary" href="{% url 'core:intelligence' %}">Advanced multi-client and staff reporting</a></p>
+    <!-- FILTERS -->
+
+    <form method="get" class="client-toolbar">
+
+        <div class="analytics-filters">
+
+            <div>
+                <label for="client">Client</label>
+
+                <select id="client" name="client">
+
+                    <option value="">All clients</option>
+
+                    {% for client in all_clients %}
+                        <option value="{{ client.pk }}"
+                            {% if client_filter == client.pk|stringformat:"s" %}
+                                selected
+                            {% endif %}>
+                            {{ client.name }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="month">Reporting period</label>
+
+                <select id="month" name="month">
+
+                    <option value="">All time</option>
+
+                    {% for month in month_options %}
+                        <option value="{{ month }}"
+                            {% if month_filter == month %}
+                                selected
+                            {% endif %}>
+                            {% if month == 'undated' %}
+                                Undated records
+                            {% else %}
+                                {{ month }}
+                            {% endif %}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="staff">Staff member</label>
+
+                <select id="staff" name="staff">
+
+                    <option value="">All staff</option>
+
+                    {% for value, label in staff_names.items %}
+                        <option value="{{ value }}"
+                            {% if staff_filter == value %}
+                                selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div>
+                <label for="category">Backlink type</label>
+
+                <select id="category" name="category">
+
+                    <option value="">All backlink types</option>
+
+                    {% for category in categories %}
+                        <option value="{{ category }}"
+                            {% if category_filter == category %}
+                                selected
+                            {% endif %}>
+                            {{ category }}
+                        </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+
+            <a class="btn"
+               href="{% url 'backlinks:index' %}">
+                Reset
+            </a>
+
+            <button type="submit" class="primary">
+                Apply Filters
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- SOURCE COVERAGE -->
+
+    <section class="analytics-coverage
+        {% if source_count != selected_client_count %}
+            analytics-warning
+        {% endif %}">
+
+        <strong>
+            Data available for {{ source_count }}
+            of {{ selected_client_count }} selected clients
+        </strong>
+
+        <p class="analytics-note">
+            Results use the latest available successful
+            analytics snapshots. Review source coverage
+            below for missing or unsuccessful refreshes.
+        </p>
+
+    </section>
+
+    {% if has_analytics %}
+
+        <!-- MAIN KPIs -->
+
+        <div class="analytics-kpis">
+
+            <article class="client-kpi">
+                <div class="kpi-icon">▦</div>
+                <div>
+                    <div class="kpi-label">Recorded Activity</div>
+                    <div class="kpi-number">
+                        {{ stats.records }}
+                    </div>
+                    <div class="kpi-note">
+                        Recognised spreadsheet records
+                    </div>
+                </div>
+            </article>
+
+            <article class="client-kpi">
+                <div class="kpi-icon">✓</div>
+                <div>
+                    <div class="kpi-label">Unique Published URLs</div>
+                    <div class="kpi-number">
+                        {{ stats.unique_published }}
+                    </div>
+                    <div class="kpi-note">
+                        After duplicate screening
+                    </div>
+                </div>
+            </article>
+
+            <article class="client-kpi">
+                <div class="kpi-icon">◎</div>
+                <div>
+                    <div class="kpi-label">Australian Links</div>
+                    <div class="kpi-number">
+                        {{ stats.au_links }}
+                    </div>
+                    <div class="kpi-note">
+                        {{ stats.au_percentage|default_if_none:"—" }}%
+                        of unique published URLs
+                    </div>
+                </div>
+            </article>
+
+            <article class="client-kpi">
+                <div class="kpi-icon">!</div>
+                <div>
+                    <div class="kpi-label">Flagged Records</div>
+                    <div class="kpi-number">
+                        {{ stats.flagged_records }}
+                    </div>
+                    <div class="kpi-note">
+                        Potential issues requiring review
+                    </div>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- AUTHORITY METRICS -->
+
+        <section class="card analytics-panel analytics-section">
+
+            <div class="section-top">
+                <div>
+                    <h2>Backlink Quality Indicators</h2>
+                    <p class="analytics-note">
+                        Recorded authority values for unique
+                        published URLs.
+                    </p>
+                </div>
+            </div>
+
+            <div class="metric-list">
+
+                <div class="metric-tile">
+                    <span>Average DA</span>
+                    <strong>
+                        {{ stats.averages.da|default_if_none:"—" }}
+                    </strong>
+                    <span class="analytics-note">
+                        {{ stats.metric_counts.da }} valid scores
+                    </span>
+                </div>
+
+                <div class="metric-tile">
+                    <span>Average PA</span>
+                    <strong>
+                        {{ stats.averages.pa|default_if_none:"—" }}
+                    </strong>
+                    <span class="analytics-note">
+                        {{ stats.metric_counts.pa }} valid scores
+                    </span>
+                </div>
+
+                <div class="metric-tile">
+                    <span>Average Spam Score</span>
+                    <strong>
+                        {{ stats.averages.spam_score|default_if_none:"—" }}
+                    </strong>
+                    <span class="analytics-note">
+                        {{ stats.metric_counts.spam_score }}
+                        valid unambiguous scores
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+        <!-- ALLOCATION PERFORMANCE -->
+
+        {% if allocation_target is not None %}
+
+            <section class="card analytics-panel analytics-section">
+
+                <h2>Monthly Allocation Comparison</h2>
+
+                <dl class="info-grid">
+
+                    <div>
+                        <dt>Configured target</dt>
+                        <dd>{{ allocation_target }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Unique recorded published URLs</dt>
+                        <dd>{{ stats.unique_published }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Allocation coverage</dt>
+                        <dd>
+                            {{ allocation_coverage }}
+                            / {{ selected_client_count }} clients
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Provisional target coverage</dt>
+
+                        <dd>
+                            {% if allocation_percentage is not None %}
+                                {{ allocation_percentage }}%
+                            {% else %}
+                                Insufficient source coverage
+                            {% endif %}
+                        </dd>
+                    </div>
+
+                </dl>
+
+                <p class="analytics-note">
+                    Published URLs have not yet been live-verified.
+                    This is not confirmed campaign achievement.
+                </p>
+
+            </section>
+
+        {% endif %}
+
+        <!-- LINK TYPES AND QUALITY FLAGS -->
+
+        <div class="analytics-grid">
+
+            <section class="card analytics-panel">
+
+                <h2>Backlink Type Distribution</h2>
+
+                <p class="analytics-note">
+                    Based on recognised spreadsheet records.
+                </p>
+
+                {% for item in stats.categories %}
+
+                    <div class="type-row">
+
+                        <div class="type-row-header">
+                            <span>{{ item.name }}</span>
+                            <span>
+                                {{ item.count }}
+                                ({{ item.percentage }}%)
+                            </span>
+                        </div>
+
+                        <div class="type-progress">
+                            <span style="width: {{ item.percentage|floatformat:'1u' }}%;"></span>
+                        </div>
+
+                    </div>
+
+                {% empty %}
+                    <p>No matching records.</p>
+                {% endfor %}
+
+            </section>
+
+            <section class="card analytics-panel">
+
+                <h2>Data Quality Review</h2>
+
+                <p class="analytics-note">
+                    A single record may contain several flags.
+                    Flags are not confirmed audit failures.
+                </p>
+
+                <table class="client-table analytics-table">
+
+                    <thead>
+                        <tr>
+                            <th>Potential issue</th>
+                            <th>Records</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in stats.flags %}
+
+                            <tr>
+                                <td>{{ item.label }}</td>
+                                <td class="issue-count">
+                                    {{ item.count }}
+                                </td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="2">
+                                    No screening flags detected.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+        </div>
+
+        <!-- STAFF AND MONTHLY OUTPUT -->
+
+        <div class="analytics-grid">
+
+            <section class="card analytics-panel">
+
+                <h2>Staff Activity</h2>
+                <p class="analytics-note">
+                    Recorded activity, not approved hours
+                    or verified productivity.
+                </p>
+
+                <table class="client-table analytics-table">
+
+                    <thead>
+                        <tr>
+                            <th>Staff member</th>
+                            <th>Records</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in staff_summary %}
+
+                            <tr>
+                                <td>{{ item.name }}</td>
+                                <td>{{ item.count }}</td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="2">No matching staff.</td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+            <section class="card analytics-panel">
+
+                <h2>Monthly Activity</h2>
+
+                <table class="client-table analytics-table">
+
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Records</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in stats.months %}
+                            <tr>
+                                <td>{{ item.month }}</td>
+                                <td>{{ item.count }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="2">No matching records.</td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </section>
+
+        </div>
+
+        <!-- DOMAIN INTELLIGENCE -->
+
+        <section class="card analytics-panel analytics-section">
+
+            <h2>Referring Domain Intelligence</h2>
+
+            <dl class="info-grid">
+
+                <div>
+                    <dt>Unique referring domains</dt>
+                    <dd>{{ stats.unique_domains }}</dd>
+                </div>
+
+                <div>
+                    <dt>Possible duplicate URL records</dt>
+                    <dd>{{ stats.duplicates }}</dd>
+                </div>
+
+                <div>
+                    <dt>Missing published URLs</dt>
+                    <dd>{{ stats.missing_published }}</dd>
+                </div>
+
+                <div>
+                    <dt>Invalid published URLs</dt>
+                    <dd>{{ stats.invalid_published }}</dd>
+                </div>
+
+            </dl>
+
+        </section>
+
+        <details class="client-table-card analytics-details" open>
+
+            <summary>
+                Referring Domains — {{ domain_count }} client/domain pairs
+            </summary>
+
+            <div class="table-scroll">
+
+                <table class="client-table analytics-table large-table">
+
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Domain</th>
+                            <th>Filtered links</th>
+                            <th>Historical links</th>
+                            <th>Limit status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in domain_rows %}
+
+                            <tr>
+                                <td>{{ row.client }}</td>
+                                <td>{{ row.domain }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>{{ row.historical_count }}</td>
+                                <td>
+
+                                    {% if row.over_limit %}
+
+                                        <span class="client-status draft">
+                                            Review
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="client-status active">
+                                            Within limit
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="5">
+                                    No identifiable referring domains.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="table-heading">
+                <p>Showing up to 25 highest-volume domain pairs.</p>
+            </div>
+
+        </details>
+
+        <details class="client-table-card analytics-details">
+
+            <summary>
+                Historical Domain Limit Warnings
+                ({{ limit_warning_count }})
+            </summary>
+
+            <div class="table-scroll">
+
+                <table class="client-table analytics-table">
+
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Domain</th>
+                            <th>Imported links</th>
+                            <th>Above limit</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for row in limit_warnings %}
+                            <tr>
+                                <td>{{ row.client }}</td>
+                                <td>{{ row.domain }}</td>
+                                <td>{{ row.count }}</td>
+                                <td>{{ row.excess }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    No domain-limit warnings.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="table-heading">
+                <p>
+                    Based on all imported history for the selected
+                    clients, irrespective of other filters.
+                    Showing up to 25 warnings.
+                </p>
+            </div>
+
+        </details>
+
+        <!-- KEYWORD INTELLIGENCE -->
+
+        <details class="client-table-card analytics-details">
+
+            <summary>
+                Keyword &amp; Landing Page Output
+                ({{ keyword_count }} matched targets)
+            </summary>
+
+            <div class="table-scroll">
+
+                <table class="client-table analytics-table large-table">
+
+                    <thead>
+                        <tr>
+                            <th>Client</th>
+                            <th>Keyword</th>
+                            <th>Landing page</th>
+                            <th>Unique URLs</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in keyword_summary %}
+
+                            <tr>
+                                <td>{{ item.client }}</td>
+                                <td>{{ item.keyword }}</td>
+                                <td>{{ item.target_url }}</td>
+                                <td>{{ item.count }}</td>
+                            </tr>
+
+                        {% empty %}
+                            <tr>
+                                <td colspan="4">
+                                    No matches with registered targets.
+                                </td>
+                            </tr>
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="table-heading">
+                <p>Showing up to 25 matched keyword and URL pairs.</p>
+            </div>
+
+        </details>
+
+    {% else %}
+
+        <section class="card client-empty analytics-section">
+
+            <div class="kpi-icon">◎</div>
+
+            <h2>No analytics available yet</h2>
+
+            <p>
+                Refresh an authorised data source to generate
+                its backlink intelligence summary.
+            </p>
+
+            {% if user.is_superuser or user.role == 'admin' %}
+
+                <a class="btn primary"
+                   href="{% url 'sources:list' %}">
+                    Open Data Sources
+                </a>
+
+            {% else %}
+
+                <p>Contact your administrator to refresh the source.</p>
+
+            {% endif %}
+
+        </section>
+
+    {% endif %}
+
+    <!-- SOURCE COVERAGE AND FRESHNESS -->
+
+    <details class="client-table-card analytics-details">
+
+        <summary>Data Source Coverage</summary>
+
+        <div class="table-scroll">
+
+            <table class="client-table analytics-table">
+
+                <thead>
+                    <tr>
+                        <th>Client</th>
+                        <th>Connection status</th>
+                        <th>Analytics</th>
+                        <th>Last successful refresh</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for row in coverage %}
+
+                        <tr>
+
+                            <td>
+                                <a href="{% url 'clients:detail' row.client.pk %}">
+                                    {{ row.client.name }}
+                                </a>
+                            </td>
+
+                            <td>{{ row.status }}</td>
+
+                            <td>
+                                {% if row.available %}
+
+                                    {% if row.stale %}
+                                        Previous snapshot
+                                    {% else %}
+                                        Available
+                                    {% endif %}
+
+                                {% else %}
+                                    Not available
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {{ row.refreshed_at|date:"d M Y, H:i"|default:"—" }}
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+                        <tr>
+                            <td colspan="4">
+                                No clients selected.
+                            </td>
+                        </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </details>
+
+    <p class="analytics-note">
+
+        Analytics are based on imported spreadsheet records.
+        They do not independently establish backlink quality,
+        indexation, ranking impact or verified live placement.
+
+    </p>
+
+</div>
+
+{% endblock %}

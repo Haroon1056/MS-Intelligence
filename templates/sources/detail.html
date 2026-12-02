@@ -1,0 +1,691 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ client.name }} | Data Source{% endblock %}
+{% block breadcrumb %}Data Sources / {{ client.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/sources.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page source-page">
+
+    <a class="client-back"
+       href="{% url 'sources:list' %}">
+        ← All Data Sources
+    </a>
+
+    <section class="card client-profile-header">
+
+        <div class="client-profile-identity">
+
+            <div class="client-avatar client-profile-avatar">
+                {{ client.initials }}
+            </div>
+
+            <div>
+
+                <h1>{{ client.name }}</h1>
+
+                <div class="client-profile-meta">
+
+                    <span class="client-status
+                        {% if state.status == 'Synchronised' %}
+                            source-status-good
+                        {% elif state.status == 'Refresh failed' %}
+                            source-status-error
+                        {% else %}
+                            source-status-waiting
+                        {% endif %}">
+
+                        {{ state.status }}
+
+                    </span>
+
+                    <span>Google Sheets Data Source</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="source-toolbar">
+
+            <a class="btn"
+               href="{% url 'clients:detail' client.pk %}">
+                Client Profile
+            </a>
+
+            {% if client.status != 'archived' %}
+
+                <a class="btn"
+                   href="{% url 'sources:configure' client.pk %}">
+                    Configure
+                </a>
+
+            {% endif %}
+
+            {% if state.can_sync %}
+
+                <form method="post"
+                      action="{% url 'sources:test' client.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit">
+                        Test Connection
+                    </button>
+
+                </form>
+
+                <form method="post"
+                      action="{% url 'sources:sync' client.pk %}">
+
+                    {% csrf_token %}
+
+                    <button type="submit" class="primary">
+                        Synchronise Now
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    </section>
+
+    {% if state.stale %}
+
+        <div class="source-warning">
+
+            <strong>Previous snapshot displayed</strong>
+
+            <p>
+                The current source has not completed a
+                newer successful synchronisation.
+                The figures below are historical.
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    {% if snapshot %}
+
+        <p class="source-note">
+
+            Last successful refresh:
+            {{ snapshot.finished_at|date:"d M Y, H:i" }}
+
+        </p>
+
+    {% endif %}
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+            <div class="kpi-icon">▦</div>
+            <div>
+                <div class="kpi-label">Backlinks Worksheets</div>
+                <div class="kpi-number">
+                    {{ summary.tab_count|default_if_none:"—"|default:"—" }}
+                </div>
+                <div class="kpi-note">Yearly tabs imported</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">◎</div>
+            <div>
+                <div class="kpi-label">Recognised Records</div>
+                <div class="kpi-number">
+
+                    {% if snapshot %}
+                        {{ summary.records }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+                <div class="kpi-note">Before duplicate screening</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">✓</div>
+            <div>
+                <div class="kpi-label">Recorded Published URLs</div>
+                <div class="kpi-number">
+
+                    {% if snapshot %}
+                        {{ summary.published }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+                <div class="kpi-note">Not yet live-verified</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">↗</div>
+            <div>
+                <div class="kpi-label">Staff Matched Records</div>
+                <div class="kpi-number">
+
+                    {% if snapshot %}
+                        {{ summary.matched_staff }}
+                    {% else %}
+                        —
+                    {% endif %}
+
+                </div>
+                <div class="kpi-note">Resolved staff identities</div>
+            </div>
+        </article>
+
+    </div>
+
+    <div class="source-grid source-section">
+
+        <section class="card">
+
+            <h2>Connection Configuration</h2>
+
+            <dl class="info-grid">
+
+                <div>
+
+                    <dt>Client</dt>
+
+                    <dd>{{ client.name }}</dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Access method</dt>
+
+                    <dd>Read-only service account</dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Default header row</dt>
+
+                    <dd>
+
+                        {% if state.config %}
+                            {{ state.config.header_row }}
+                        {% else %}
+                            Not configured
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Synchronisation enabled</dt>
+
+                    <dd>
+
+                        {% if state.config.enabled %}
+                            Yes
+                        {% else %}
+                            No
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div class="full">
+
+                    <dt>Google Sheet</dt>
+
+                    <dd class="source-sheet-link">
+
+                        {% if client.source_sheet_url %}
+
+                            <a href="{{ client.source_sheet_url }}"
+                               target="_blank"
+                               rel="noopener noreferrer">
+
+                                {{ client.source_sheet_url }}
+
+                            </a>
+
+                        {% else %}
+
+                            Not registered
+
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+            </dl>
+
+            {% if client.status != 'archived' %}
+
+                <div class="source-actions">
+
+                    <a class="btn"
+                       href="{% url 'clients:edit' client.pk %}">
+                        Edit Spreadsheet URL
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <section class="card">
+
+            <h2>Data Quality Indicators</h2>
+
+            <p>Initial screening, not confirmed audit findings.</p>
+
+            {% if snapshot %}
+
+                <dl class="info-grid">
+
+                    <div>
+                        <dt>Missing published URL</dt>
+                        <dd>{{ summary.missing_published }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Invalid published URL</dt>
+                        <dd>{{ summary.invalid_published }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Unmatched staff names</dt>
+                        <dd>{{ summary.unmatched_staff }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Blank staff names</dt>
+                        <dd>{{ summary.blank_staff }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Missing or invalid dates</dt>
+                        <dd>{{ summary.undated }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Worksheet year mismatch</dt>
+                        <dd>{{ summary.year_mismatch }}</dd>
+                    </div>
+
+                    <div class="full">
+                        <dt>Skipped non-record rows</dt>
+                        <dd>{{ summary.skipped }}</dd>
+                    </div>
+
+                </dl>
+
+            {% else %}
+
+                <div class="data-pending">
+
+                    <strong>No successful snapshot yet</strong>
+
+                    <p>
+                        Configure and test this source before
+                        synchronising its data.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </div>
+
+    {% if snapshot %}
+
+        <section class="client-table-card source-section">
+
+            <div class="table-heading">
+
+                <div>
+                    <h2>Imported Worksheets</h2>
+                    <p>Summary of recognised yearly tabs</p>
+                </div>
+
+            </div>
+
+            <div class="table-scroll">
+
+                <table class="client-table source-summary-table">
+
+                    <thead>
+                        <tr>
+                            <th>Worksheet</th>
+                            <th>Header Row</th>
+                            <th>Detected Layout</th>
+                            <th>Records</th>
+                            <th>Published URLs</th>
+                            <th>Matched Staff</th>
+                            <th>Undated</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for tab in summary.tabs %}
+
+                            <tr>
+                                <td>{{ tab.title }}</td>
+                                <td>{{ tab.header_row }}</td>
+                                <td>
+
+                                    {% if tab.layout == 'shifted' %}
+
+                                        <span class="client-status active">
+
+                                            A:H + M:P
+
+                                        </span>
+
+                                    {% elif tab.layout == 'legacy' %}
+
+                                        <span class="client-status active">
+
+                                            B:I + M:P
+
+                                        </span>
+
+                                    {% else %}
+
+                                        Awaiting refresh
+
+                                    {% endif %}
+
+                                </td>
+                                <td>{{ tab.records }}</td>
+                                <td>{{ tab.published }}</td>
+                                <td>{{ tab.matched_staff }}</td>
+                                <td>{{ tab.undated }}</td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <div class="source-grid source-section">
+
+            <section class="client-table-card">
+
+                <div class="table-heading">
+
+                    <div>
+                        <h2>Monthly Record Summary</h2>
+                        <p>Connected to client allocation records</p>
+                    </div>
+
+                </div>
+
+                <div class="table-scroll">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Recorded</th>
+                                <th>Target</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in monthly_summary %}
+
+                                <tr>
+                                    <td>{{ item.month|date:"M Y" }}</td>
+                                    <td>{{ item.records }}</td>
+                                    <td>{{ item.target|default_if_none:"—" }}</td>
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="3">
+                                        No valid dated records.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="client-table-card">
+
+                <div class="table-heading">
+
+                    <div>
+                        <h2>Staff Matching Summary</h2>
+                        <p>Connected to existing staff identities</p>
+                    </div>
+
+                </div>
+
+                <div class="table-scroll">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Staff Member</th>
+                                <th>Records</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in staff_summary %}
+
+                                <tr>
+
+                                    <td>
+
+                                        {% if item.profile %}
+
+                                            <a class="client-name"
+                                               href="{% url 'staff:detail' item.profile.pk %}">
+
+                                                {{ item.name }}
+
+                                            </a>
+
+                                        {% else %}
+
+                                            {{ item.name }}
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>{{ item.records }}</td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="2">
+                                        No matched staff.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                            <tr>
+                                <td>Unmatched names</td>
+                                <td>{{ summary.unmatched_staff }}</td>
+                            </tr>
+
+                            <tr>
+                                <td>Blank staff names</td>
+                                <td>{{ summary.blank_staff }}</td>
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+
+    {% endif %}
+
+    <section class="client-table-card source-section">
+
+        <div class="table-heading">
+
+            <div>
+                <h2>Synchronisation History</h2>
+                <p>Latest 30 refresh operations</p>
+            </div>
+
+        </div>
+
+        <div class="table-scroll">
+
+            <table class="client-table source-history">
+
+                <thead>
+
+                    <tr>
+                        <th>Run ID</th>
+                        <th>Started</th>
+                        <th>Finished</th>
+                        <th>Status</th>
+                        <th>Requested By</th>
+                        <th>Result</th>
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for run in history %}
+
+                        <tr>
+
+                            <td>#{{ run.pk }}</td>
+
+                            <td>
+                                {{ run.started_at|date:"d M Y, H:i" }}
+                            </td>
+
+                            <td>
+                                {{ run.finished_at|date:"d M Y, H:i"|default:"—" }}
+                            </td>
+
+                            <td>
+
+                                <span class="client-status
+                                    {% if run.status == 'success' %}
+                                        source-status-good
+                                    {% elif run.status == 'failed' %}
+                                        source-status-error
+                                    {% else %}
+                                        source-status-waiting
+                                    {% endif %}">
+
+                                    {{ run.get_status_display }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+
+                                {{ run.requested_by|default:"Scheduled / CLI" }}
+
+                            </td>
+
+                            <td>
+
+                                {% if run.status == 'success' %}
+
+                                    {{ run.summary.records }}
+                                    recognised records
+
+                                {% elif run.status == 'failed' %}
+
+                                    {{ run.error_message }}
+
+                                {% else %}
+
+                                    Refresh in progress
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="6">
+                                No synchronisation history yet.
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <p class="source-note">
+
+        Recognised record counts are provisional.
+        Duplicate detection, backlink verification and full
+        quality assessment will be introduced in later modules.
+
+    </p>
+
+</div>
+
+{% endblock %}

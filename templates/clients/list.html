@@ -1,0 +1,486 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Clients{% endblock %}
+{% block breadcrumb %}Clients{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/clients.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page">
+
+    <div class="heading">
+
+        <div>
+            <h1>Clients</h1>
+            <p>
+                Manage client accounts, campaigns,
+                allocations and backlink performance.
+            </p>
+        </div>
+
+        {% if can_manage %}
+            <a class="btn primary"
+               href="{% url 'clients:create' %}">
+                + Add Client
+            </a>
+        {% endif %}
+
+    </div>
+
+    <!-- KPI CARDS -->
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">▦</div>
+
+            <div>
+                <div class="kpi-label">Total clients</div>
+                <div class="kpi-number">
+                    {{ total_clients }}
+                </div>
+                <div class="kpi-note">
+                    {{ paused_clients }} paused ·
+                    {{ archived_clients }} archived
+                </div>
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">✓</div>
+
+            <div>
+                <div class="kpi-label">Active clients</div>
+                <div class="kpi-number">
+                    {{ active_clients }}
+                </div>
+                <div class="kpi-note">
+                    Within selected filters
+                </div>
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">◎</div>
+
+            <div>
+                <div class="kpi-label">
+                    Monthly allocation
+                </div>
+
+                <div class="kpi-number">
+                    {{ total_allocation|default_if_none:"—" }}
+                </div>
+
+                <div class="kpi-note">
+                    {{ allocated_clients }} clients configured
+                </div>
+            </div>
+
+        </article>
+
+        <article class="client-kpi">
+
+            <div class="kpi-icon">↗</div>
+
+            <div>
+                <div class="kpi-label">
+                    Recorded backlinks
+                </div>
+                <div class="kpi-number">{{ recorded_total|default_if_none:"—" }}</div>
+                <div class="kpi-note">
+                    {{ analytics_coverage }} clients with snapshots · unique logged URLs
+                </div>
+            </div>
+
+        </article>
+
+    </div>
+
+    <!-- FILTER TOOLBAR -->
+
+    <form method="get"
+          class="client-toolbar">
+
+        <div class="filter-grid">
+
+            <div>
+
+                <label for="client-search">
+                    Search clients
+                </label>
+
+                <input type="search"
+                       id="client-search"
+                       name="q"
+                       value="{{ filters.q }}"
+                       placeholder="Name, website, industry...">
+
+            </div>
+
+            <div>
+
+                <label for="industry">Industry</label>
+
+                <select id="industry" name="industry">
+
+                    <option value="">All industries</option>
+
+                    {% for item in industries %}
+
+                        <option value="{{ item }}"
+                            {% if filters.industry == item %}
+                                selected
+                            {% endif %}>
+                            {{ item }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="state">State</label>
+
+                <select id="state" name="state">
+
+                    <option value="">All states</option>
+
+                    {% for value, label in states %}
+
+                        <option value="{{ value }}"
+                            {% if filters.state == value %}
+                                selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="status">Status</label>
+
+                <select id="status" name="status">
+
+                    <option value="">All statuses</option>
+
+                    {% for value, label in statuses %}
+
+                        <option value="{{ value }}"
+                            {% if filters.status == value %}
+                                selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div>
+
+                <label for="month">Reporting month</label>
+
+                <input type="month"
+                       id="month"
+                       name="month"
+                       value="{{ month_value }}">
+
+            </div>
+
+            <div>
+
+                <label for="sort">Sort by</label>
+
+                <select id="sort" name="sort">
+
+                    <option value="name"
+                        {% if filters.sort == 'name' %}
+                            selected
+                        {% endif %}>
+                        Client name
+                    </option>
+
+                    <option value="newest"
+                        {% if filters.sort == 'newest' %}
+                            selected
+                        {% endif %}>
+                        Newest clients
+                    </option>
+
+                    <option value="updated"
+                        {% if filters.sort == 'updated' %}
+                            selected
+                        {% endif %}>
+                        Recently updated
+                    </option>
+
+                    <option value="allocation"
+                        {% if filters.sort == 'allocation' %}
+                            selected
+                        {% endif %}>
+                        Allocation
+                    </option>
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="filter-actions">
+
+            <a class="btn"
+               href="{% url 'clients:list' %}">
+                Reset
+            </a>
+
+            <button type="submit"
+                    class="primary">
+                Apply Filters
+            </button>
+
+        </div>
+
+    </form>
+
+    <!-- CLIENT TABLE -->
+
+    <section class="client-table-card">
+
+        <div class="table-heading">
+
+            <div>
+
+                <h2>Client directory</h2>
+
+                <p>
+                    {{ total_clients }} matching clients ·
+                    {{ selected_month|date:"F Y" }}
+                </p>
+
+            </div>
+
+            <span class="table-secondary">
+                Client configuration
+            </span>
+
+        </div>
+
+        {% if page_obj.object_list %}
+
+            <div class="table-scroll">
+
+                <table class="client-table">
+
+                    <thead>
+
+                        <tr>
+                            <th>Client</th>
+                            <th>Industry</th>
+                            <th>Location</th>
+                            <th>Monthly target</th>
+                            <th>Completed</th>
+                            <th>Keywords</th>
+                            <th>Status</th>
+                            <th>Updated</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for client in page_obj %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="client-identity">
+
+                                        <div class="client-avatar">
+                                            {{ client.initials }}
+                                        </div>
+
+                                        <div>
+
+                                            <a class="client-name"
+                                               href="{% url 'clients:detail' client.pk %}?month={{ month_value }}">
+                                                {{ client.name }}
+                                            </a>
+
+                                            <a class="client-domain"
+                                               href="{{ client.website }}"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                {{ client.website }}
+                                            </a>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>{{ client.industry }}</td>
+
+                                <td>
+                                    {{ client.city|default:"—" }}
+                                    {% if client.state %}
+                                        , {{ client.state }}
+                                    {% endif %}
+                                </td>
+
+                                <td class="table-number">
+                                    {{ client.monthly_target|default_if_none:"—" }}
+                                </td>
+
+                                <td class="table-secondary">{{ client.recorded_links|default_if_none:"—" }}</td>
+
+                                <td>
+                                    {{ client.active_keywords }}
+                                </td>
+
+                                <td>
+
+                                    <span class="client-status {{ client.status }}">
+                                        {{ client.get_status_display }}
+                                    </span>
+
+                                </td>
+
+                                <td class="table-secondary">
+                                    {{ client.updated_at|date:"d M Y" }}
+                                </td>
+
+                                <td>
+
+                                    <div class="row-actions">
+
+                                        <a class="btn small-btn"
+                                           href="{% url 'clients:detail' client.pk %}?month={{ month_value }}">
+                                            View
+                                        </a>
+
+                                        {% if can_manage and client.status != 'archived' %}
+
+                                            <a class="btn small-btn"
+                                               href="{% url 'clients:edit' client.pk %}">
+                                                Edit
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="client-pagination">
+
+                <span class="table-secondary">
+
+                    Showing {{ page_obj.start_index }}
+                    – {{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }} clients
+
+                </span>
+
+                <div class="pagination-controls">
+
+                    {% if page_obj.has_previous %}
+
+                        <a class="btn small-btn"
+                           href="{% querystring page=page_obj.previous_page_number %}">
+                            Previous
+                        </a>
+
+                    {% endif %}
+
+                    <span class="page-current">
+                        {{ page_obj.number }}
+                    </span>
+
+                    <span class="table-secondary">
+                        of {{ page_obj.paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+
+                        <a class="btn small-btn"
+                           href="{% querystring page=page_obj.next_page_number %}">
+                            Next
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="client-empty">
+
+                <div class="kpi-icon">▦</div>
+
+                <h2>No clients found</h2>
+
+                <p>
+                    Add a client or adjust the selected
+                    filters to view matching businesses.
+                </p>
+
+                {% if can_manage %}
+
+                    <a class="btn primary"
+                       href="{% url 'clients:create' %}">
+                        + Add Client
+                    </a>
+
+                {% endif %}
+
+                <a class="btn"
+                   href="{% url 'clients:list' %}">
+                    Clear Filters
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

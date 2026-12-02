@@ -1,0 +1,338 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Team & Performance{% endblock %}
+{% block breadcrumb %}Team & Performance{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page staff-page">
+
+    <div class="heading">
+
+        <div>
+
+            <h1>Team &amp; Performance</h1>
+
+            <p>
+                Manage backlinkers, staff identities
+                and client assignments.
+            </p>
+
+        </div>
+
+        {% if can_manage %}
+
+            <a class="btn primary"
+               href="{% url 'staff:create' %}">
+                + Add Backlinker
+            </a>
+
+        {% endif %}
+
+    </div>
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+            <div class="kpi-icon">◎</div>
+            <div>
+                <div class="kpi-label">Total Backlinkers</div>
+                <div class="kpi-number">{{ total_staff }}</div>
+                <div class="kpi-note">Registered staff profiles</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">✓</div>
+            <div>
+                <div class="kpi-label">Operational Staff</div>
+                <div class="kpi-number">{{ operational }}</div>
+                <div class="kpi-note">Active or in training</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">↗</div>
+            <div>
+                <div class="kpi-label">In Training</div>
+                <div class="kpi-number">{{ training }}</div>
+                <div class="kpi-note">Profiles marked for training</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">▦</div>
+            <div>
+                <div class="kpi-label">Current Assignments</div>
+                <div class="kpi-number">
+                    {{ current_assignment_count }}
+                </div>
+                <div class="kpi-note">Authorised staff-client links</div>
+            </div>
+        </article>
+
+    </div>
+
+    <form method="get" class="client-toolbar">
+
+        <div class="filter-grid staff-filter-grid">
+
+            <div>
+
+                <label for="staff-search">Search Staff</label>
+
+                <input type="search"
+                       id="staff-search"
+                       name="q"
+                       value="{{ search }}"
+                       placeholder="Name, email, alias or job title">
+
+            </div>
+
+            <div>
+
+                <label for="staff-status">Staff Status</label>
+
+                <select id="staff-status" name="status">
+
+                    <option value="">All statuses</option>
+
+                    {% for value, label in statuses %}
+
+                        <option value="{{ value }}"
+                            {% if selected_status == value %}
+                                selected
+                            {% endif %}>
+                            {{ label }}
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="filter-actions">
+
+                <a class="btn" href="{% url 'staff:list' %}">
+                    Reset
+                </a>
+
+                <button class="primary" type="submit">
+                    Apply Filters
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+    <section class="client-table-card">
+
+        <div class="table-heading">
+
+            <div>
+                <h2>Backlinking Team</h2>
+                <p>{{ total_staff }} matching staff members · {{ snapshot_coverage }}/{{ snapshot_total }} client snapshots</p>
+            </div>
+
+            {% if can_manage %}
+
+                <a class="btn"
+                   href="{% url 'accounts:user_create' %}">
+                    + Create Login Account
+                </a>
+
+            {% endif %}
+
+        </div>
+
+        {% if page_obj.object_list %}
+
+            <div class="table-scroll">
+
+                <table class="client-table">
+
+                    <thead>
+                        <tr>
+                            <th>Staff Member</th>
+                            <th>Designation</th>
+                            <th>Assigned Clients</th>
+                            <th>Staff Status</th>
+                            <th>Account</th>
+                            <th>Recorded this month</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for profile in page_obj %}
+
+                            <tr>
+
+                                <td>
+
+                                    <div class="client-identity">
+
+                                        <div class="client-avatar">
+                                            {{ profile.initials }}
+                                        </div>
+
+                                        <div>
+
+                                            <a class="client-name"
+                                               href="{% url 'staff:detail' profile.pk %}">
+                                                {{ profile.display_name }}
+                                            </a>
+
+                                            <span class="staff-email">
+                                                {{ profile.user.email }}
+                                            </span>
+
+                                        </div>
+
+                                    </div>
+
+                                </td>
+
+                                <td>{{ profile.job_title }}</td>
+
+                                <td class="table-number">
+                                    {{ profile.current_client_count }}
+                                </td>
+
+                                <td>
+                                    <span class="client-status {{ profile.status }}">
+                                        {{ profile.get_status_display }}
+                                    </span>
+                                </td>
+
+                                <td>
+
+                                    {% if profile.is_operational %}
+
+                                        <span class="client-status active">
+                                            Enabled
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="client-status inactive">
+                                            Blocked
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td class="table-secondary">{{ profile.recorded_links|default_if_none:"—" }}</td>
+
+                                <td>
+
+                                    <div class="row-actions">
+
+                                        <a class="btn small-btn"
+                                           href="{% url 'staff:detail' profile.pk %}">
+                                            View
+                                        </a>
+
+                                        {% if can_manage %}
+
+                                            <a class="btn small-btn"
+                                               href="{% url 'staff:edit' profile.pk %}">
+                                                Edit
+                                            </a>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <div class="client-pagination">
+
+                <span class="table-secondary">
+
+                    Showing {{ page_obj.start_index }} –
+                    {{ page_obj.end_index }}
+                    of {{ page_obj.paginator.count }}
+
+                </span>
+
+                <div class="pagination-controls">
+
+                    {% if page_obj.has_previous %}
+
+                        <a class="btn small-btn"
+                           href="{% querystring page=page_obj.previous_page_number %}">
+                            Previous
+                        </a>
+
+                    {% endif %}
+
+                    <span class="page-current">
+                        {{ page_obj.number }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+
+                        <a class="btn small-btn"
+                           href="{% querystring page=page_obj.next_page_number %}">
+                            Next
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        {% else %}
+
+            <div class="client-empty">
+
+                <div class="kpi-icon">◎</div>
+
+                <h2>No staff members found</h2>
+
+                <p>
+                    Register a backlinker user account
+                    and create its staff profile.
+                </p>
+
+                {% if can_manage %}
+
+                    <a class="btn primary"
+                       href="{% url 'staff:create' %}">
+                        + Add Backlinker
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

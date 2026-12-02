@@ -1,0 +1,146 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en-AU">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>Sign In | Marketing Sweet</title>
+
+    <link rel="stylesheet"
+          href="{% static 'css/app.css' %}">
+</head>
+
+<body>
+
+<div class="login">
+
+    <section class="loginleft">
+
+        <img src="{% static 'images/logo.png' %}"
+             alt="Marketing Sweet">
+
+        <div class="brand-sub">
+            SEO INTELLIGENCE PLATFORM
+        </div>
+
+        <h1>
+            One workspace.<br>
+            Better SEO operations.
+        </h1>
+
+        <p>
+            Monitor backlink performance, discover
+            relevant citations and manage quality
+            assurance across your campaigns.
+        </p>
+
+        <div class="login-art">
+
+            <div>
+                <strong>01</strong>
+                Monitor output
+            </div>
+
+            <div>
+                <strong>02</strong>
+                Review quality
+            </div>
+
+            <div>
+                <strong>03</strong>
+                Find citations
+            </div>
+
+        </div>
+
+        <div class="login-foot">
+            Private internal workspace · Foundation release
+        </div>
+
+    </section>
+
+    <section class="loginright">
+
+        <div class="loginform">
+
+            <div class="eyebrow">
+                SECURE COMPANY ACCESS
+            </div>
+
+            <h1>Welcome back</h1>
+
+            <p>
+                Sign in with your authorised work account.
+            </p>
+
+            <form method="post">
+
+                {% csrf_token %}
+
+                {{ form.non_field_errors }}
+
+                <div class="field">
+
+                    {{ form.username.label_tag }}
+
+                    {{ form.username }}
+
+                    {{ form.username.errors }}
+
+                </div>
+
+                <div class="field">
+
+                    {{ form.password.label_tag }}
+
+                    {{ form.password }}
+
+                    {{ form.password.errors }}
+
+                </div>
+
+                <label class="check">
+
+                    {{ form.remember_me }}
+
+                    Remember me
+
+                </label>
+
+                <input type="hidden"
+                       name="next"
+                       value="{{ next }}">
+
+                <button type="submit"
+                        class="primary wide">
+
+                    Sign in →
+
+                </button>
+
+            </form>
+
+            <hr>
+
+            <p class="mini">
+                Need access or a password reset?
+                Contact your system administrator.
+            </p>
+
+            <p class="mini">
+                Private Marketing Sweet workspace.
+            </p>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

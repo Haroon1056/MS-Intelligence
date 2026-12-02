@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block breadcrumb %}My Profile{% endblock %}
+
+{% block content %}
+
+<div class="heading">
+
+    <div>
+
+        <h1>My Profile</h1>
+
+        <p>
+            Manage your personal workspace details.
+        </p>
+
+    </div>
+
+</div>
+
+<section class="card form-card">
+
+    <dl>
+
+        <dt>Work email</dt>
+
+        <dd>{{ user.email }}</dd>
+
+        <dt>Access role</dt>
+
+        <dd>{{ user.get_role_display }}</dd>
+
+    </dl>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button class="primary" type="submit">
+
+            Save profile
+
+        </button>
+
+        <a class="btn"
+           href="{% url 'accounts:password_change' %}">
+
+            Change password
+
+        </a>
+
+    </form>
+
+</section>
+
+{% endblock %}

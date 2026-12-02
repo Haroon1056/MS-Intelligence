@@ -1,0 +1,319 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ client.name }}{% endblock %}
+{% block breadcrumb %}My Clients / {{ client.name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page staff-page">
+
+    <a class="client-back"
+       href="{% url 'staff:my_clients' %}">
+
+        ← My Assigned Clients
+
+    </a>
+
+    <section class="card client-profile-header">
+
+        <div class="client-profile-identity">
+
+            <div class="client-avatar client-profile-avatar">
+
+                {{ client.initials }}
+
+            </div>
+
+            <div>
+
+                <h1>{{ client.name }}</h1>
+
+                <div class="client-profile-meta">
+
+                    <span class="client-status {{ client.status }}">
+                        {{ client.get_status_display }}
+                    </span>
+
+                    <span>{{ client.industry }}</span>
+
+                    <span>{{ client.location_display }}</span>
+
+                </div>
+
+                <a href="{{ client.website }}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    {{ client.website }}
+                </a>
+
+            </div>
+
+        </div>
+
+        <span class="status">Read-only Workspace</span>
+
+    </section>
+
+    {% if client.status == 'paused' %}
+
+        <div class="protected-info">
+
+            <strong>Campaign Paused</strong>
+
+            <p>
+
+                This information is available for reference.
+                Confirm instructions before creating new backlinks.
+
+            </p>
+
+        </div>
+
+    {% endif %}
+
+    <section class="card staff-section">
+
+        <div class="section-top">
+
+            <h2>Campaign Allocation</h2>
+
+            <form method="get" class="inline-month-filter">
+
+                <input type="month"
+                       name="month"
+                       aria-label="Reporting month"
+                       value="{{ month_value }}">
+
+                <button type="submit">Apply</button>
+
+            </form>
+
+        </div>
+
+        <dl class="info-grid">
+
+            <div>
+
+                <dt>Reporting month</dt>
+
+                <dd>{{ selected_month|date:"F Y" }}</dd>
+
+            </div>
+
+            <div>
+
+                <dt>Client-wide backlink target</dt>
+
+                <dd>
+
+                    {% if allocation %}
+
+                        {{ allocation.target_links }}
+
+                    {% else %}
+
+                        Not configured
+
+                    {% endif %}
+
+                </dd>
+
+            </div>
+
+        </dl>
+
+        <div class="data-pending">
+
+            <p>
+
+                This is the overall client target,
+                not an individually assigned staff quota.
+                Individual productivity monitoring will be
+                introduced in a later module.
+
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="client-table-card staff-section">
+
+        <div class="table-heading">
+
+            <div>
+
+                <h2>Approved Target Keywords</h2>
+
+                <p>Current active keyword and URL pairs</p>
+
+            </div>
+
+        </div>
+
+        <div class="table-scroll">
+
+            <table class="client-table">
+
+                <thead>
+                    <tr>
+                        <th>Target Keyword</th>
+                        <th>Landing Page URL</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for target in targets %}
+
+                        <tr>
+
+                            <td>
+                                <strong>{{ target.keyword }}</strong>
+                            </td>
+
+                            <td>
+
+                                <a href="{{ target.target_url }}"
+                                   target="_blank"
+                                   rel="noopener noreferrer">
+
+                                    {{ target.target_url }}
+
+                                </a>
+
+                            </td>
+
+                        </tr>
+
+                    {% empty %}
+
+                        <tr>
+
+                            <td colspan="2">
+                                No active keywords configured.
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+    <section class="card staff-section">
+
+        <div class="section-top">
+
+            <h2>Approved NAP Information</h2>
+
+            {% if nap %}
+
+                <span class="client-status approved">
+                    Approved
+                </span>
+
+            {% endif %}
+
+        </div>
+
+        {% if nap %}
+
+            <dl class="info-grid">
+
+                <div>
+
+                    <dt>Official business name</dt>
+
+                    <dd>{{ nap.business_name }}</dd>
+
+                </div>
+
+                <div>
+
+                    <dt>Phone</dt>
+
+                    <dd>{{ nap.phone }}</dd>
+
+                </div>
+
+                <div class="full">
+
+                    <dt>Address</dt>
+
+                    <dd>
+
+                        {% if nap.address_visibility == 'service_area' %}
+
+                            Hidden — service-area business.
+
+                        {% else %}
+
+                            {{ nap.public_address|linebreaksbr }}
+
+                        {% endif %}
+
+                    </dd>
+
+                </div>
+
+                <div class="full">
+
+                    <dt>Service area</dt>
+
+                    <dd>{{ nap.service_area|default:"—" }}</dd>
+
+                </div>
+
+                <div class="full">
+
+                    <dt>Official website</dt>
+
+                    <dd>{{ nap.website }}</dd>
+
+                </div>
+
+                <div class="full">
+
+                    <dt>Business email</dt>
+
+                    <dd>{{ nap.business_email|default:"—" }}</dd>
+
+                </div>
+
+            </dl>
+
+        {% else %}
+
+            <div class="data-pending">
+
+                <strong>NAP Information Pending Approval</strong>
+
+                <p>
+
+                    Contact your administrator before publishing
+                    any business listing. Do not assume or invent
+                    missing business information.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
+{% endblock %}

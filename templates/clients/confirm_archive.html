@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Archive Client{% endblock %}
+{% block breadcrumb %}Clients / Archive{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{% static 'css/clients.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page">
+
+    <a class="client-back"
+       href="{% url 'clients:detail' client.pk %}">
+
+        ← Return to Client
+
+    </a>
+
+    <div class="heading">
+
+        <div>
+
+            <h1>Archive Client</h1>
+
+            <p>
+                Manage the client account lifecycle.
+            </p>
+
+        </div>
+
+    </div>
+
+    <section class="card form-card confirm-warning">
+
+        <h2>Archive {{ client.name }}?</h2>
+
+        <p>
+
+            This will mark the client as archived.
+            Existing keywords, allocations, NAP information
+            and activity history will be retained.
+
+        </p>
+
+        <p>
+
+            You can restore this client later.
+            Restored clients initially return to paused status.
+
+        </p>
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            <div class="client-form-footer">
+
+                <a class="btn"
+                   href="{% url 'clients:detail' client.pk %}">
+
+                    Cancel
+
+                </a>
+
+                <button type="submit"
+                        class="btn danger-outline">
+
+                    Confirm Archive
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Clients{% endblock %}
+{% block breadcrumb %}My Clients{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page staff-page">
+
+    <div class="heading">
+
+        <div>
+
+            <h1>My Assigned Clients</h1>
+
+            <p>
+                Access your authorised client campaigns.
+            </p>
+
+        </div>
+
+        <span class="status">
+            {{ client_count }} assigned clients
+        </span>
+
+    </div>
+
+    <div class="protected-info">
+
+        <strong>Your authorised workspace</strong>
+
+        <p>
+
+            You can view approved client information,
+            active target keywords and campaign targets
+            for your current assignments only.
+
+        </p>
+
+    </div>
+
+    {% if not profile %}
+
+        <section class="card">
+
+            <h2>Staff Profile Pending</h2>
+
+            <p>
+                Contact your administrator to complete
+                your staff registration.
+            </p>
+
+        </section>
+
+    {% elif not profile.is_operational %}
+
+        <section class="card">
+
+            <h2>Staff Access Unavailable</h2>
+
+            <p>
+                Contact your administrator to review
+                your staff access status.
+            </p>
+
+        </section>
+
+    {% else %}
+
+        <div class="assigned-client-grid">
+
+            {% for client in clients %}
+
+                <section class="card assigned-client-card">
+
+                    <div class="client-identity">
+
+                        <div class="client-avatar">
+                            {{ client.initials }}
+                        </div>
+
+                        <div>
+
+                            <strong>{{ client.name }}</strong>
+
+                            <div class="table-secondary">
+                                {{ client.industry }}
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div>
+
+                        <span class="client-status {{ client.status }}">
+
+                            {{ client.get_status_display }}
+
+                        </span>
+
+                    </div>
+
+                    <p>{{ client.location_display }}</p>
+
+                    <a class="client-domain"
+                       href="{{ client.website }}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+
+                        {{ client.website }}
+
+                    </a>
+
+                    <a class="btn primary"
+                       href="{% url 'clients:detail' client.pk %}">
+
+                        Open Client →
+
+                    </a>
+
+                </section>
+
+            {% empty %}
+
+                <section class="card">
+
+                    <h2>No Current Assignments</h2>
+
+                    <p>
+
+                        Your administrator has not assigned
+                        any current clients to your profile.
+
+                    </p>
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

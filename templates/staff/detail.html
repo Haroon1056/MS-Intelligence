@@ -1,0 +1,465 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ profile.display_name }}{% endblock %}
+{% block breadcrumb %}Team / {{ profile.display_name }}{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page staff-page">
+
+    <a class="client-back" href="{% url 'staff:list' %}">
+        ← All Backlinkers
+    </a>
+
+    <section class="card client-profile-header">
+
+        <div class="client-profile-identity">
+
+            <div class="client-avatar client-profile-avatar">
+                {{ profile.initials }}
+            </div>
+
+            <div class="staff-identity-text">
+
+                <h1>{{ profile.display_name }}</h1>
+
+                <div class="client-profile-meta">
+
+                    <span class="client-status {{ profile.status }}">
+                        {{ profile.get_status_display }}
+                    </span>
+
+                    <span>{{ profile.job_title }}</span>
+
+                    <span>{{ profile.user.email }}</span>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% if can_manage %}
+
+            <div class="client-actions">
+
+                <a class="btn"
+                   href="{% url 'staff:edit' profile.pk %}">
+                    Edit Profile
+                </a>
+
+                <a class="btn primary"
+                   href="{% url 'staff:assignment_add' profile.pk %}">
+                    + Assign Client
+                </a>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+    <div class="client-kpis">
+
+        <article class="client-kpi">
+            <div class="kpi-icon">▦</div>
+            <div>
+                <div class="kpi-label">Current Clients</div>
+                <div class="kpi-number">{{ current_count }}</div>
+                <div class="kpi-note">Authorised assignments</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">◎</div>
+            <div>
+                <div class="kpi-label">Recorded Backlinks</div>
+                <div class="kpi-number">—</div>
+                <div class="kpi-note">Awaiting data integration</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">↗</div>
+            <div>
+                <div class="kpi-label">Productivity</div>
+                <div class="kpi-number">—</div>
+                <div class="kpi-note">Awaiting approved hours</div>
+            </div>
+        </article>
+
+        <article class="client-kpi">
+            <div class="kpi-icon">✓</div>
+            <div>
+                <div class="kpi-label">Quality Assessment</div>
+                <div class="kpi-number">—</div>
+                <div class="kpi-note">Awaiting audit integration</div>
+            </div>
+        </article>
+
+    </div>
+
+    <div class="staff-profile-grid">
+
+        <!-- MAIN WORKSPACE -->
+
+        <div>
+
+            <section class="client-table-card staff-section">
+
+                <div class="table-heading">
+
+                    <div>
+                        <h2>Client Assignments</h2>
+                        <p>Current and historical assignment periods</p>
+                    </div>
+
+                    {% if can_manage %}
+
+                        <a class="btn primary"
+                           href="{% url 'staff:assignment_add' profile.pk %}">
+                            + Assign Client
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="table-scroll">
+
+                    <table class="client-table assignment-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Client</th>
+                                <th>Start Date</th>
+                                <th>End Date</th>
+                                <th>Access</th>
+                                <th>Actions</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for assignment in assignments %}
+
+                                <tr>
+
+                                    <td>
+
+                                        <a class="client-name"
+                                           href="{% url 'clients:detail' assignment.client.pk %}">
+                                            {{ assignment.client.name }}
+                                        </a>
+
+                                        {% if assignment.notes %}
+
+                                            <div class="table-secondary">
+                                                {{ assignment.notes|truncatechars:70 }}
+                                            </div>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+                                        {{ assignment.starts_on|date:"d M Y" }}
+                                    </td>
+
+                                    <td>
+                                        {{ assignment.ends_on|date:"d M Y"|default:"Open-ended" }}
+                                    </td>
+
+                                    <td>
+
+                                        {% if assignment.access_status == 'Current' %}
+
+                                            <span class="client-status active">
+                                                Current
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="client-status inactive">
+                                                {{ assignment.access_status }}
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if can_manage %}
+
+                                            <a class="btn small-btn"
+                                               href="{% url 'staff:assignment_edit' profile.pk assignment.pk %}">
+                                                Edit
+                                            </a>
+
+                                        {% else %}
+
+                                            —
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% empty %}
+
+                                <tr>
+                                    <td colspan="5">
+                                        No client assignments recorded.
+                                    </td>
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="card staff-section">
+
+                <h2>Performance Intelligence</h2>
+
+                <p>
+
+                    Analyse recorded backlinking activity across
+                    connected client spreadsheets.
+
+                </p>
+
+                <div class="data-pending">
+
+                    <strong>Individual Staff Analysis</strong>
+
+                    <p>
+
+                        View monthly activity, backlink categories,
+                        Australian referring domains, recorded authority
+                        scores and potential quality issues.
+
+                    </p>
+
+                </div>
+
+                <div class="client-actions" style="margin-top:16px;">
+
+                    <a class="btn primary"
+                    href="{% url 'backlinks:index' %}?staff={{ profile.pk }}">
+
+                        View Staff Performance →
+
+                    </a>
+
+                </div>
+
+            </section>
+
+            <section class="card staff-section">
+
+                <h2>Recent Activity</h2>
+
+                <p>Latest 30 staff configuration changes.</p>
+
+                {% for event in events %}
+
+                    <div class="activity-row">
+
+                        <span class="activity-dot"></span>
+
+                        <div>
+
+                            <strong>{{ event.action }}</strong>
+
+                            <p>{{ event.description }}</p>
+
+                            <span class="activity-time">
+
+                                {{ event.created_at|date:"d M Y, H:i" }}
+
+                                · {{ event.actor|default:"System" }}
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p>No activity recorded yet.</p>
+
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+        <!-- RIGHT SIDE DETAILS -->
+
+        <div>
+
+            <section class="card staff-section">
+
+                <h2>Staff Information</h2>
+
+                <dl class="info-grid">
+
+                    <div>
+                        <dt>Staff name</dt>
+                        <dd>{{ profile.display_name }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Designation</dt>
+                        <dd>{{ profile.job_title }}</dd>
+                    </div>
+
+                    <div class="full">
+                        <dt>Linked account</dt>
+                        <dd>{{ profile.user.email }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Account role</dt>
+                        <dd>{{ profile.user.get_role_display }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Joining date</dt>
+                        <dd>
+                            {{ profile.joined_on|date:"d M Y"|default:"Not recorded" }}
+                        </dd>
+                    </div>
+
+                    <div>
+                        <dt>Staff status</dt>
+                        <dd>{{ profile.get_status_display }}</dd>
+                    </div>
+
+                    <div>
+                        <dt>Operational access</dt>
+                        <dd>
+
+                            {% if profile.is_operational %}
+
+                                Enabled
+
+                            {% else %}
+
+                                Blocked
+
+                            {% endif %}
+
+                        </dd>
+                    </div>
+
+                    <div class="full">
+                        <dt>Internal notes</dt>
+                        <dd>
+                            {{ profile.notes|default:"No notes recorded."|linebreaksbr }}
+                        </dd>
+                    </div>
+
+                </dl>
+
+            </section>
+
+            <section class="card staff-section">
+
+                <div class="section-top">
+
+                    <h2>Spreadsheet Name Aliases</h2>
+
+                    {% if can_manage %}
+
+                        <a class="btn small-btn"
+                           href="{% url 'staff:alias_add' profile.pk %}">
+                            + Alias
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <p class="staff-subheading">
+
+                    Identify staff consistently across
+                    connected Google Sheets.
+
+                </p>
+
+                {% for alias in aliases %}
+
+                    <div class="staff-alias-row">
+
+                        <div>
+
+                            <strong>{{ alias.label }}</strong>
+
+                            <div class="table-secondary">
+
+                                {% if alias.is_active %}
+                                    Active
+                                {% else %}
+                                    Disabled
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                        {% if can_manage %}
+
+                            <form method="post"
+                                  action="{% url 'staff:alias_toggle' profile.pk alias.pk %}">
+
+                                {% csrf_token %}
+
+                                <button class="small-btn" type="submit">
+
+                                    {% if alias.is_active %}
+                                        Disable
+                                    {% else %}
+                                        Enable
+                                    {% endif %}
+
+                                </button>
+
+                            </form>
+
+                        {% endif %}
+
+                    </div>
+
+                {% empty %}
+
+                    <p>No spreadsheet aliases registered.</p>
+
+                {% endfor %}
+
+            </section>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

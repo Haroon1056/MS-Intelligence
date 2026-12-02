@@ -1,0 +1,182 @@
+/* MARKETING SWEET — STAFF MANAGEMENT */
+
+.staff-page .client-avatar {
+    border-radius: 50%;
+}
+
+.staff-page .client-profile-avatar {
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+    font-size: 24px;
+}
+
+.staff-page .staff-email {
+    font-size: 12px;
+    color: #68737c;
+    overflow-wrap: anywhere;
+}
+
+.staff-page .staff-filter-grid {
+    grid-template-columns: 2fr 1fr auto;
+}
+
+.staff-page .staff-filter-grid .filter-actions {
+    margin: 0;
+}
+
+.staff-page .staff-profile-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr)
+        minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.staff-page .staff-section {
+    margin-bottom: 18px;
+}
+
+.staff-page .staff-alias-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid #e2e5e9;
+    padding: 12px 0;
+}
+
+.staff-page .staff-alias-row:last-child {
+    border-bottom: 0;
+}
+
+.staff-page .staff-alias-row strong {
+    overflow-wrap: anywhere;
+}
+
+.staff-page .assignment-table {
+    min-width: 720px;
+}
+
+.staff-page .client-status.training {
+    background: #fff2d9;
+    color: #875400;
+}
+
+.staff-page .client-status.inactive {
+    background: #edf0f2;
+    color: #56616b;
+}
+
+.staff-page .assigned-client-grid {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(260px, 1fr)
+    );
+    gap: 16px;
+}
+
+.staff-page .assigned-client-card {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.staff-page .assigned-client-card .btn {
+    align-self: flex-start;
+    margin-top: auto;
+}
+
+.staff-page .staff-subheading {
+    font-size: 12px;
+    color: #68737c;
+    margin-bottom: 15px;
+}
+
+.staff-page .staff-identity-text {
+    min-width: 0;
+}
+
+.staff-page .staff-identity-text h1 {
+    overflow-wrap: anywhere;
+}
+
+.staff-page .protected-info {
+    padding: 16px;
+    border: 1px solid #dce8d2;
+    background: #f4f8ef;
+    border-radius: 8px;
+    margin-bottom: 20px;
+}
+
+.staff-page .protected-info p {
+    margin: 4px 0 0;
+}
+
+.staff-page .staff-form-help {
+    margin-bottom: 18px;
+}
+
+@media (max-width: 1150px) {
+
+    .staff-page .staff-profile-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 750px) {
+
+    .staff-page .staff-filter-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .staff-page .staff-filter-grid .filter-actions {
+        justify-content: flex-start;
+    }
+
+    .staff-page .assigned-client-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+/* Module 03 — UI refinements */
+
+.staff-page .staff-email {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #68737c;
+}
+
+.staff-page .client-identity > div:last-child {
+    min-width: 0;
+}
+
+.staff-page .assignment-table {
+    min-width: 0;
+    width: 100%;
+}
+
+.staff-page .assignment-table th,
+.staff-page .assignment-table td {
+    white-space: normal;
+    padding: 12px 10px;
+}
+
+.staff-page .assignment-table td:first-child {
+    min-width: 120px;
+    overflow-wrap: anywhere;
+}
+
+.staff-page .assignment-table .small-btn {
+    white-space: nowrap;
+}
+
+@media (max-width: 650px) {
+    .staff-page .assignment-table {
+        min-width: 580px;
+    }
+}

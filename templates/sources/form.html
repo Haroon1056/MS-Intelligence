@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Configure Source{% endblock %}
+{% block breadcrumb %}Data Sources / Configure{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/clients.css' %}">
+<link rel="stylesheet" href="{% static 'css/sources.css' %}">
+{% endblock %}
+
+{% block content %}
+
+<div class="client-page source-page">
+
+    <a class="client-back" href="{{ cancel_url }}">
+        ← Return to Data Source
+    </a>
+
+    <div class="heading">
+
+        <div>
+            <h1>{{ title }}</h1>
+            <p>{{ client.name }}</p>
+        </div>
+
+    </div>
+
+    <div class="source-security">
+
+        <strong>Connect your backlink tracking spreadsheet</strong>
+
+        <p>
+            Leave specific worksheets blank for automatic detection.
+            Enter exact worksheet names only if your spreadsheet
+            uses a different naming convention.
+        </p>
+
+        <p>
+            The system validates column headings and automatically
+            supports both approved spreadsheet layouts.
+            Account credential columns are excluded.
+        </p>
+
+    </div>
+
+    <section class="card client-form-card">
+
+        <form method="post">
+
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            <div class="client-form-grid">
+
+                {% for field in form.visible_fields %}
+
+                    <div class="client-field full">
+
+                        {% if field.field.widget.input_type == 'checkbox' %}
+
+                            <label class="check">
+                                {{ field }}
+                                {{ field.label }}
+                            </label>
+
+                        {% else %}
+
+                            {{ field.label_tag }}
+
+                            {{ field }}
+
+                        {% endif %}
+
+                        {% if field.help_text %}
+
+                            <small class="helptext">
+
+                                {{ field.help_text }}
+
+                            </small>
+
+                        {% endif %}
+
+                        {{ field.errors }}
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <div class="data-pending">
+
+                <strong>Optional per-worksheet settings</strong>
+
+                <p>
+                    If every worksheet has the same header row,
+                    leave the overrides field empty.
+                </p>
+
+                {% verbatim %}
+
+                <div class="source-code">{"2025 Backlinks": 3, "2026 Backlinks": 2}</div>
+
+                {% endverbatim %}
+
+            </div>
+
+            <div class="client-form-footer">
+
+                <a class="btn" href="{{ cancel_url }}">
+                    Cancel
+                </a>
+
+                <button class="primary" type="submit">
+                    Save Configuration
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</div>
+
+{% endblock %}
