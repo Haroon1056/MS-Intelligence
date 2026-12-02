@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}{{ client.name }} | Worksheets{% endblock %}
+{% block content %}
+<section class="card">
+  <p><a href="{% url 'sources:detail' client.pk %}">Back to data source</a></p>
+  <h1>{{ client.name }} worksheets</h1>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  {% if tabs %}<p>{{ tabs|length }} worksheets in the connected Google workbook.</p>{% endif %}
+  <ul>{% for tab in tabs %}
+    <li><a href="?tab={{ tab.id }}">{{ tab.title }}</a> · <a href="{{ tab.url }}" target="_blank" rel="noopener noreferrer">Open full worksheet</a></li>
+  {% endfor %}</ul>
+  {% if selected %}
+    <h2>{{ selected.title }}</h2>
+    {% if headers %}
+      <p>{{ rows|length }} reference rows. <a href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">View all columns and formatting in Sheets</a></p>
+      <div style="overflow:auto;max-height:65vh"><table class="client-table"><thead><tr>{% for col in headers %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>{% for row in rows %}<tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>
+    {% else %}<p><a href="{{ selected.url }}" target="_blank" rel="noopener noreferrer">View the complete worksheet in Google Sheets</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

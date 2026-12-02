@@ -479,3 +479,40 @@ def source_sync(request, pk):
         "sources:detail",
         pk=pk,
     )
+
+@login_required
+@source_admin_required
+@require_POST
+def attach_tracking_workbooks(request):
+    from .workbooks import attach_workbooks
+    try:
+        attach_workbooks(request.user)
+    except SourceError as exc:
+        messages.error(request, str(exc))
+    else:
+        messages.success(request, "Six tracking workbooks attached. Open a client source to browse its worksheets.")
+    return redirect("sources:list")
+
+
+@login_required
+@source_admin_required
+@never_cache
+def worksheets(request, pk):
+    from .google_api import GoogleSheetsReader
+    from .services import configured_source
+    from .workbooks import workbook_tabs, worksheet_preview
+    client = get_object_or_404(Client, pk=pk)
+    tabs, headers, rows, selected, error = [], [], [], None, ""
+    try:
+        config, sheet_id = configured_source(client)
+        with GoogleSheetsReader(sheet_id, worksheet_names=config.selected_worksheets) as reader:
+            tabs = workbook_tabs(reader)
+            selected = next((t for t in tabs if str(t["id"]) == request.GET.get("tab")), None)
+            if selected:
+                headers, rows = worksheet_preview(reader, selected)
+    except SourceError as exc:
+        error = str(exc)
+    return render(request, "sources/worksheets.html", {
+        "client": client, "tabs": tabs, "selected": selected, "headers": headers,
+        "rows": rows, "error": error,
+    })

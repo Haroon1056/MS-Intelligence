@@ -7,6 +7,8 @@ app_name = "sources"
 
 
 urlpatterns = [
+    path("attach-tracking/", views.attach_tracking_workbooks, name="attach_tracking"),
+    path("<int:pk>/worksheets/", views.worksheets, name="worksheets"),
 
     path(
         "",

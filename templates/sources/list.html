@@ -12,6 +12,7 @@
 {% block content %}
 
 <div class="client-page source-page">
+    <form method="post" action="{% url 'sources:attach_tracking' %}">{% csrf_token %}<button class="btn primary" type="submit">Attach six client workbooks</button></form>
 
     <div class="heading">
 

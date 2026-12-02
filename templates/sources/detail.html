@@ -12,6 +12,7 @@
 {% block content %}
 
 <div class="client-page source-page">
+    <p><a class="btn primary" href="{% url 'sources:worksheets' client.pk %}">Browse workbook worksheets</a></p>
 
     <a class="client-back"
        href="{% url 'sources:list' %}">
